@@ -1,13 +1,13 @@
 // Karapas : ecrans de la Tour, des donjons, des quetes, des reliques, du camp et de l'histoire
 let mode = 'histoire', ongletQ = 'jour';
 const E_ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = typeof x === 'string' ? fin_(x) : x; return e; }, fin_ = (t) => t.replace(/ ([?!:;%])/g, '\u00a0$1');
-$('retM').onclick = () => { mode = 'histoire'; $('e_carte').scrollTop = 0; majCarte(); }; for (const b of document.querySelectorAll('[data-r]')) b.onclick = () => { mode = 'histoire'; va(ecran === 'arene' ? 'carte' : 'accueil'); };
+$('retM').onclick = () => { mode = 'histoire'; $('e_carte').scrollTop = 0; va('accueil'); }; for (const b of document.querySelectorAll('[data-r]')) b.onclick = () => { mode = 'histoire'; va('accueil'); };
 
 // ---------------------------------------------------------------- compteurs
 function auJour() { const j = jourDe(); if (etat.jour?.d !== j) etat.jour = { d: j, n: {}, pris: [], coffre: 0 }; return etat.jour; }
 function compte(k, n = 1) { etat.stat[k] = (etat.stat[k] || 0) + n; const j = auJour(); j.n[k] = (j.n[k] || 0) + n; }
 const queteFaite = (k) => (auJour().n[k] || 0) >= QUETES[k][1];
-function nettoie() { for (const k of ['stat', 'rel', 'succes', 'vu', 'donj']) etat[k] ||= {}; etat.camp ||= Date.now(); for (const u of etat.unites) if (u.rel && !etat.rel[u.rel]) delete u.rel; for (const id in etat.rel) for (const u of etat.unites) if (u.rel === id) u.rl = etat.rel[id]; auJour(); Sac.s = etat; for (const u of etat.unites) for (const k in u.eq || {}) if (!etat.sac.some((o) => o.i === u.eq[k])) delete u.eq[k];
+function nettoie() { for (const k of ['stat', 'rel', 'succes', 'vu', 'donj']) etat[k] ||= {}; etat.camp ||= Date.now(); if (!Object.keys(etat.gagnes || {}).length) etat.neuf = NEUF.v; for (const u of etat.unites) if (u.rel && !etat.rel[u.rel]) delete u.rel; for (const id in etat.rel) for (const u of etat.unites) if (u.rel === id) u.rl = etat.rel[id]; auJour(); Sac.s = etat; for (const u of etat.unites) for (const k in u.eq || {}) if (!etat.sac.some((o) => o.i === u.eq[k])) delete u.eq[k];
   if (!etat.vu.v2) { etat.vu.v2 = 1; for (const q in etat.gagnes) etat.et[q] ||= 1; if (Object.keys(etat.gagnes).length) { const n = Math.max(...etat.unites.map((u) => u.niv)); etat.or += 1200; etat.ec += 40; for (const k of ['arme', 'casque', 'armure', 'bijou', 'arme', 'armure']) etat.sac.push(objet(etat, { niv: n, p: 'rosee', k, r: 2 })); } } }
 const paliersSucces = ([k, , , P]) => { const v = valeurSucces(k, etat), p = etat.succes[k] || 0; return { v, p, fini: p >= P.length, pret: p < P.length && v >= P[p], but: P[Math.min(p, P.length - 1)] }; };
 const quetesJour = () => { const j = auJour(); return j.q ||= quetesDu(j.d, etat); };
@@ -15,7 +15,7 @@ function aPrendre() { const j = auJour(), Q = quetesJour(); return Q.some((k) =>
 
 // ---------------------------------------------------------------- la Tour
 function majTour() {
-  const e = etat.tour + 1, d = etage(e), p = primeEtage(e), T = $('tour'); T.textContent = ''; const haut = E_('div', 'cadre etageNow'); haut.append(E_('b', 'ombre grosN', `Étage ${e}`)); const inf = E_('div'); inf.append(E_('b', '', `Niveau ${d.niv}${e % 10 === 0 ? ', gardien' : e % 5 === 0 ? ', géant' : ''}`), E_('small', '', `${d.regle.n} : ${d.regle.t}`)); haut.append(inf); T.append(haut);
+  const e = etat.tour + 1, d = etage(e), p = primeEtage(e), T = $('tour'); T.textContent = ''; T.append(ruban_('La Tour')); const haut = E_('div', 'cadre etageNow'); haut.append(E_('b', 'ombre grosN', `Étage ${e}`)); const inf = E_('div'); inf.append(E_('b', '', `Niveau ${d.niv}${e % 10 === 0 ? ', gardien' : e % 5 === 0 ? ', géant' : ''}`), E_('small', '', `${d.regle.n} : ${d.regle.t}`)); haut.append(inf); T.append(haut);
   const g_ = E_('p', 'prime'); g_.innerHTML = `Récompense : ${p.cr} <i class="gem"></i>${p.rel ? ', une relique' : ''}, un objet`; const fT = conseil(d.niv, d.f.force * .9), moiT = puisEquipe(), [cT, tT] = jaugeP(moiT, fT), dT = E_('div', 'duel'); dT.innerHTML = `<span>Ta puissance<b>${ne(moiT)}</b></span><em class="dif ${cT}">${tT}</em><span>Conseillée<b>${ne(fT)}</b></span>`; const b = E_('button', 'cadre dore ombre large', 'Monter'); b.onclick = () => lanceEtage(); T.append(g_, dT, b);
   const rangs = bots(etat.debut).map((x) => ({ n: x.n, e: etageBot(x) })).concat([{ n: 'Toi', e: etat.tour, moi: 1 }]).sort((a, c) => c.e - a.e || (c.moi || 0) - (a.moi || 0)); const i = rangs.findIndex((x) => x.moi); T.append(E_('p', 'sousT', `Classement de la Tour : ${i + 1}${i ? 'e' : 'er'} sur ${rangs.length}`));
   const li = E_('div', 'rangsT'); for (const [k, x] of rangs.entries()) if (Math.abs(k - i) <= 2 || k === 0) { const l = E_('div', 'rg' + (x.moi ? ' moi' : '')); l.style.gridTemplateColumns = '34px 1fr auto'; l.append(E_('span', '', k + 1), E_('b', '', x.n), E_('em', '', `étage ${x.e}`)); li.append(l); } T.append(li);
@@ -32,11 +32,6 @@ function lanceEtage(e = etat.tour + 1) {
 // ---------------------------------------------------------------- les donjons
 const palierMax = (k) => { const best = Math.max(1, ...etat.unites.map((u) => u.niv)); return Math.min(9, Math.max(etat.donj[k] || 0, PALIERS.filter((n) => n <= best).length - 1, 0)); };
 const choixP = {};
-function majDonjons() {
-  const D = $('donjons'), j = auJour(); D.textContent = ''; for (const [k, d] of Object.entries(DONJONS)) {
-    const max = palierMax(k), p = Math.min(choixP[k] ?? Math.max(0, (etat.donj[k] || 0) - 1), max), reste = d.jour ? d.jour - j.coffre : 1, c = E_('div', 'cadre donj'); const t = E_('div', 'txt'); c.insertAdjacentHTML('beforeend', d.i === 'gem' ? icoH('coffre', 'moy') : d.i === 'ess' ? icoH('feu', 'moy') : d.i === 'relique' ? icoH('autel', 'moy') : d.i === 'casque' ? icoH('sac', 'moy') : icoH(d.i, 'moy')); const tete_ = E_('div', 'teteD'); tete_.append(c.firstChild, t); t.append(E_('b', 'ombre', d.n), E_('small', '', d.jour ? `${d.t}. ${reste > 0 ? `Reste ${reste}` : 'Reviens demain'}` : d.t)); c.append(tete_); const [cD] = jaugeP(puisEquipe(), conseil(PALIERS[p], .8));
-    const s = E_('div', 'pal'), m = E_('button', 'onglet', '−'), a = E_('button', 'onglet', '+'), n = E_('span', '', `Niv. ${PALIERS[p]}`); n.className = 'dif ' + cD; m.setAttribute('aria-label', 'Palier plus facile'); a.setAttribute('aria-label', 'Palier plus dur'); m.disabled = p <= 0; a.disabled = p >= max; m.onclick = () => { choixP[k] = p - 1; majDonjons(); }; a.onclick = () => { choixP[k] = p + 1; majDonjons(); }; s.append(m, n, a); const go = E_('button', 'cadre dore ombre', d.jour ? `${cristauxCoffre(p)}` : 'Entrer'); if (d.jour) go.insertAdjacentHTML('beforeend', ' <i class="gem"></i>'); go.disabled = reste <= 0; go.onclick = () => lanceDonjon(k, p); s.append(go); c.append(s); D.append(c); }
-}
 function lanceDonjon(k, p) {
   const d = DONJONS[k], niv = PALIERS[p]; lanceCombat({ equipe: equipe(), vagues: d.v.map((v) => v.map((m) => ennemi(m, niv))), bg: d.bg, titre: d.n, fin(ok) {
     const j = auJour(); let rel = null, cr = 0; if (ok) { compte('donjon'); etat.donj[k] = Math.max(etat.donj[k] || 0, p + 1); if (d.jour) { j.coffre++; cr = cristauxCoffre(p); } if (d.rel && R() < d.rel) rel = donneRelique(tireRelique(niv)); }
@@ -61,6 +56,7 @@ function choixRelique(u) {
 
 // ---------------------------------------------------------------- quetes et succes
 $('ongQ').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { ongletQ = b.dataset.o; majQuetes(); } };
+const ruban_ = (t) => { const h = E_('h2', 'ruban'); h.append(E_('span', '', t)); return h; };
 const jauge = (v, m) => { const b = E_('span', 'barre xp'), i = E_('i'); i.style.transform = `scaleX(${Math.min(1, v / m)})`; b.append(i); return b; };
 function majQuetes() {
   for (const b of $('ongQ').children) b.setAttribute('aria-pressed', b.dataset.o === ongletQ); const Z = $('qL'), j = auJour(); Z.textContent = ''; const ligne_ = (t, s, v, m, prix, pret, pris, prend) => { const d = E_('div', 'quete' + (pris ? ' pris' : '')), x = E_('div', 'txt'); x.append(E_('b', '', t), E_('small', '', s), jauge(v, m)); d.append(x); const b = E_('button', 'cadre ombre' + (pret ? ' dore' : ''), pris ? 'Pris' : `+${prix} `); if (!pris) b.insertAdjacentHTML('beforeend', '<i class="gem"></i>'); b.disabled = !pret || pris; b.onclick = () => { prend(); etat.cristaux += prix; Son.fx('valide', { fixe: 1 }); sauve(); majQuetes(); majRes(); }; d.append(b); Z.append(d); };
