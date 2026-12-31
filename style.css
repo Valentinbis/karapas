@@ -229,3 +229,5 @@ button.cadre.dore,#bAuto[aria-pressed=true]{border-image:url(f_or.webp) 18 fill/
 .buts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px}.buts span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:12.5px;line-height:1.12;gap:2px}
 @media(max-height:690px){#fin{padding:12px 14px 12px;bottom:12px;max-height:97%}#finT{font-size:25px!important;margin-bottom:2px}#finB{margin-top:9px;gap:9px}#finB button{min-height:38px}#finBo{margin-top:8px;padding:7px}#finP{margin:2px 0 5px;font-size:14.5px}#finX{margin-top:5px}}
 @media(max-width:380px){#diffs{gap:5px}.pil{font-size:11px;padding:5px 6px}.pil .ico{--t:12px}}
+
+#majR{width:100%}#majR.vert{border-image-source:url(f_vert.webp)}#majT{font-size:13.5px;line-height:1.3;color:#e6e2fa;text-align:center}#res .bSon .ico{--t:24px}#res .bSon.muet .ico{filter:none}

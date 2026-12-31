@@ -143,22 +143,28 @@ function colle() {
   boutonP(P, 'Continuer', async () => { const e = await deCode(z.value); if (!e) { dit.textContent = 'Ce code n’est pas complet. Recopie-le en entier.'; return; } const Q = pop('Remplacer ta partie ?'); Q.append(E_('p', '', `Ici : ${resumeP(etat)}.`), E_('p', '', `Dans le code : ${resumeP(e)}.`), E_('p', '', 'La partie d’ici sera effacée.')); boutonP(Q, 'Prendre celle du code', () => { fermePop(); quitteCombat(); etat = { ...DEPART(), ...e }; nettoie(); sauve(); Son.regle(); va('accueil'); }, 'dore'); boutonP(Q, 'Garder celle d’ici', fermePop); }, 'dore'); boutonP(P, 'Annuler', fermePop);
 }
 // l'appli a telecharge une nouvelle version : on la propose a l'accueil, jamais en plein combat
-let majV = null; window.majPrete = (v) => { majV = v; proposeMaj(); }; window.majAppli = () => { majV = 'appli'; proposeMaj(); };
-function proposeMaj() {
-  if (!majV || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden) return; const v = majV; majV = null;
+let majV = null; window.majPrete = (v) => { majV = v; ditMaj(); proposeMaj(); }; window.majAppli = () => { majV = 'appli'; ditMaj(); proposeMaj(); };
+const relanceMaj = () => { sauve(); Appli.garde(JSON.stringify(etat)); Appli.relance(); };
+// recherche a la main (Reglages) : Appli.vivant() relance la recherche ; l'appli rappelle majPrete, ou rien s'il n'y a rien
+let minM = 0, dernM = Date.now(); const chercheMaj = () => { dernM = Date.now(); Appli.vivant(); };
+function ditMaj() { clearTimeout(minM); const b = $('majR'), t = $('majT'); b.hidden = !window.Appli; b.disabled = false; b.classList.toggle('vert', !!majV && majV !== 'appli'); b.textContent = majV && majV !== 'appli' ? `Installer la version ${majV}` : 'Chercher une mise à jour'; t.hidden = !majV; if (majV) t.textContent = majV === 'appli' ? 'Il faut un nouvel APK, à installer par-dessus celui-ci. Demande-le à Claude.' : ecran === 'combat' ? 'Téléchargée. Le combat en cours sera perdu.' : 'Téléchargée. Ta partie est gardée.'; }
+$('majR').onclick = () => { if (majV && majV !== 'appli') return relanceMaj(); const b = $('majR'), t = $('majT'); b.disabled = true; b.textContent = 'Recherche en cours…'; t.hidden = true; chercheMaj(); clearTimeout(minM); minM = setTimeout(() => { ditMaj(); t.hidden = false; t.textContent = `Rien trouvé : tu as la version ${Appli.version()}. Vérifie ta connexion si tu attends une nouveauté.`; }, 25000); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && window.Appli && !majV && Date.now() - dernM > 300000) chercheMaj(); });   // l'appli restee en arriere-plan cherche a son retour
+let vuM = null; function proposeMaj() {
+  if (!majV || vuM === majV || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden || !$('reglages').hidden) return; const v = vuM = majV;
   if (v === 'appli') { const P = pop('Nouvelle appli'); P.append(E_('p', '', 'Cette mise à jour demande de réinstaller l’APK, par-dessus celui-ci. Ta partie reste.')); boutonP(P, 'D’accord', fermePop, 'dore'); return; }
-  const P = pop('Mise à jour prête'); P.append(E_('p', '', `La version ${v} est téléchargée. Ta partie est gardée.`)); boutonP(P, 'Relancer le jeu', () => { sauve(); Appli.garde(JSON.stringify(etat)); Appli.relance(); }, 'dore'); boutonP(P, 'Plus tard', fermePop);
+  const P = pop('Mise à jour prête'); P.append(E_('p', '', `La version ${v} est téléchargée. Ta partie est gardée.`)); boutonP(P, 'Relancer le jeu', relanceMaj, 'dore'); boutonP(P, 'Plus tard', fermePop);
 }
 // ce qui a change, montre une fois par version (v : a changer a chaque sortie)
-const NEUF = { v: '1.3', L: [['Un camp à explorer', 'Forge, portail, arène, tour… chaque lieu se touche. Il fait nuit le soir.'], ['Quatre grandes cartes', 'Chaque chapitre a son paysage et son chemin.'], ['À chacun son attaque', 'Dix héros, dix façons de se battre, et dix Fureurs.']] };
+const NEUF = { v: '1.4', L: [['Un bouton pour mettre à jour', 'Dans les réglages, l’engrenage en haut à gauche.', 'appli'], ['Un camp à explorer', 'Forge, portail, arène, tour… chaque lieu se touche. Il fait nuit le soir.'], ['À chacun son attaque', 'Dix héros, dix façons de se battre, et dix Fureurs.']] };
 function ditNeuf() {
   if (etat.neuf === NEUF.v || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden || !$('conflit').hidden || !$('dialogue').hidden || !$('reglages').hidden) return; const connu = Object.keys(etat.gagnes || {}).length > 0; etat.neuf = NEUF.v; sauve(); if (!connu) return;
   const P = pop('Quoi de neuf, version ' + NEUF.v); for (const [a, b, ou] of NEUF.L) { if (ou === 'appli' && !window.Appli) continue; const d = E_('div', 'benL'); d.append(E_('b', '', a), E_('small', '', b)); P.append(d); } boutonP(P, 'Jouer', fermePop, 'dore');
 }
-setInterval(() => { if ($('charge')) return; if (majV) proposeMaj(); else ditNeuf(); }, 1500);
+setInterval(() => { if ($('charge')) return; if (majV && vuM !== majV) proposeMaj(); else ditNeuf(); }, 1500);
 // bouton retour d'Android : ferme ce qui est ouvert, sinon revient a l'accueil, sinon laisse sortir
 window.retourAppli = () => { if (!$('conflit').hidden) return true; if (!$('reglages').hidden) { $('reglages').hidden = true; return true; } if (!$('pop').hidden) { fermePop(); return true; } if (!$('campP').hidden || !$('fin').hidden || !$('dialogue').hidden) return true; if (ecran === 'combat') return true; if (ecran === 'fiche') { $('fB').click(); return true; } if (ecran !== 'accueil') { va('accueil'); return true; } return false; };
-function ouvreReglages() { Nuage.dit(); const p = $('reglages'); p.hidden = !p.hidden; $('vMus').value = Math.round(Son.vol('vm') * 100); $('vEff').value = Math.round(Son.vol('ve') * 100); majSon(); }
+function ouvreReglages() { ditMaj(); Nuage.dit(); const p = $('reglages'); p.hidden = !p.hidden; $('vMus').value = Math.round(Son.vol('vm') * 100); $('vEff').value = Math.round(Son.vol('ve') * 100); majSon(); }
 function majSon() { const m = !Son.vol('vm') && !Son.vol('ve'); for (const b of document.querySelectorAll('.bSon')) b.classList.toggle('muet', m); $('oMus').textContent = $('vMus').value + ' %'; $('oEff').textContent = $('vEff').value + ' %'; }
 for (const b of document.querySelectorAll('.bSon')) b.onclick = ouvreReglages;
 $('vMus').oninput = () => { etat.vm = $('vMus').value / 100; Son.regle(); majSon(); }; $('vEff').oninput = () => { etat.ve = $('vEff').value / 100; Son.regle(); majSon(); }; $('vMus').onchange = sauve; $('vEff').onchange = () => { sauve(); Son.fx('coup_feu'); }; $('transR').onclick = transfert; $('fermeR').onclick = () => { $('reglages').hidden = true; }; $('coupeR').onclick = () => { const m = !Son.vol('vm') && !Son.vol('ve'); etat.vm = m ? .6 : 0; etat.ve = m ? .8 : 0; $('vMus').value = etat.vm * 100; $('vEff').value = etat.ve * 100; Son.regle(); majSon(); sauve(); };
