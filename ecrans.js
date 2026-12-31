@@ -164,7 +164,7 @@ let vuM = null; function proposeMaj() {
   const P = pop('Mise à jour prête'); P.append(E_('p', '', `La version ${v} est téléchargée. Ta partie est gardée.`)); boutonP(P, 'Relancer le jeu', relanceMaj, 'dore'); boutonP(P, 'Plus tard', fermePop);
 }
 // ce qui a change, montre une fois par version (v : a changer a chaque sortie)
-const NEUF = { v: '1.5.1', L: [['Changer d’équipe, enfin simple', 'Onglet Équipe, bouton « Changer l’équipe ». Aussi avant chaque combat.', 'equipe'], ['Des combats bien plus fluides', 'Surtout en ×3 et contre les gardiens. Ta fluidité est affichée dans les réglages.'], ['Un bouton pour mettre à jour', 'Dans les réglages, l’engrenage en haut à gauche.', 'appli']] };
+const NEUF = { v: '1.5.2', L: [['Écran noir réparé', 'Le bouton « Coffre » du camp cassait la page Aventure.'], ['Changer d’équipe, enfin simple', 'Onglet Équipe, bouton « Changer l’équipe ». Aussi avant chaque combat.', 'equipe'], ['Des combats bien plus fluides', 'Surtout en ×3 et contre les gardiens. Ta fluidité est affichée dans les réglages.'], ['Un bouton pour mettre à jour', 'Dans les réglages, l’engrenage en haut à gauche.', 'appli']] };
 function ditNeuf() {
   if (etat.neuf === NEUF.v || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden || !$('conflit').hidden || !$('dialogue').hidden || !$('reglages').hidden) return; const connu = Object.keys(etat.gagnes || {}).length > 0; etat.neuf = NEUF.v; sauve(); if (!connu) return;
   const P = pop('Quoi de neuf, version ' + NEUF.v); for (const [a, b, ou] of NEUF.L) { if (ou === 'appli' && !window.Appli) continue; const d = E_('div', 'benL'); d.append(E_('b', '', a), E_('small', '', b)); P.append(d); } boutonP(P, 'Jouer', fermePop, 'dore');
