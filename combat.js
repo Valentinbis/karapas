@@ -7,7 +7,7 @@ async function acteurDe(u, syn, cote) {   // un membre d'equipe (heros ou creatu
   const f = formeDe(u), U = UNITES[u.id], st = statsDe(u, syn), ef = st.ef, s = await sprite('b/' + f.id), versDroite = !U.bete;
   return new Acteur(s, { u, id: f.id, cle: u.id, n: f.n, bete: U.bete, h: U.h || 150, clip: U.d, hits: f.hits, role: U.role, ult: U.ult, niv: u.niv, ...st, rel: ef, fx: f.fx || f.e, max: st.pv, fu: Math.min(100, (syn.some((x) => x.fureur) ? 40 : 0) + (ef.fu0 || 0)), mi: cote === 0 ? !versDroite : versDroite, cote, ow: U.bete ? 40 : 34, sobre: U.bete });
 }
-async function acteurMob(m) { const s = await sprite('b/' + m.id); return new Acteur(s, { ...m, clip: m.d, d: 1, max: m.pv, fu: 0, fx: m.e, mi: false, cote: 1, bete: true, ow: m.boss ? 120 : m.geant ? 62 : 40, gros: m.geant ? 1.5 : 1, sobre: true, muet: true }); }
+async function acteurMob(m) { const s = await sprite('b/' + m.id); fixe(s); return new Acteur(s, { ...m, clip: m.d, d: 1, max: m.pv, fu: 0, fx: m.e, mi: false, cote: 1, bete: true, ow: m.boss ? 120 : m.geant ? 62 : 40, gros: m.geant ? 1.5 : 1, sobre: true, muet: true }); }
 
 // ---------------------------------------------------------------- etats et signatures
 const sigDe = (h) => h?.u && SIGNATURES[h.cle] ? sigK(h.u.s) : 0, sig = (cote, cle) => vivants(cote ? bat.M : bat.H).find((h) => h.cle === cle && h.u);
@@ -20,9 +20,9 @@ const degatsE = (a, d, k) => degats(a, d, k) * coefEtat(a, d);
 const AIRS = { volcan: 'volcan', caldeira: 'volcan', astre: 'astre', temple: 'astre', dos: 'dos', coeur: 'dos' }, airDe = (m) => m.id === 'vesna' ? 'dormelac' : m.id, vite = () => 1 + (etat.vit - 1) * .25, matiere = (e) => 'coup_' + (e === 'cendre' ? 'feu' : e);
 async function lanceCombat(conf) {   // conf : { equipe, vagues | bot, bg, titre, sous, fin(ok) }
   for (const q in REGLE) delete REGLE[q]; Object.assign(REGLE, conf.regle?.f || {}); const syn = synergiesDe(conf.equipe), j = Symbol(); taches.length = 0; parts = []; traits = []; nombres = []; colonnes = []; anneaux = []; fxs = []; coupe = null;
-  const H = await Promise.all(conf.equipe.map((u) => acteurDe(u, syn, 0))), bgi = await fond('combat_' + conf.bg);
+  const H = await Promise.all(conf.equipe.map((u) => acteurDe(u, syn, 0))), bgi = await fond('combat_' + conf.bg); lache(); await Promise.all(H.map((h) => fixe(h.s))); Object.assign(ips, { n: 0, t: 0, k: 0, s: 0, p: 999 });
   bat = { ...conf, j, syn, H, M: [], vague: 0, nb: conf.bot ? 1 : conf.vagues.length, tour: false, noir: 0, noirV: 0, astres: [], mots: [], eclairs: [], score: 0, bgi, spark: syn.reduce((a, x) => a + (x.spark || 0), .5) * (REGLE.etin ? 2 : 1), arene: !!conf.bot, garde: [0, 0], coups: 0, der: 0 };
-  Son.musique(conf.bot ? 'arene' : AIRS[conf.bg] || 'lacs'); for (const v of conf.vagues || []) for (const m of v) { if (m.boss) Son.prepare(airDe(m)); if (m.phase2) sprite('b/' + m.phase2.s); } montreEcran('combat'); fabriqueCartes(); taille(); $('bandeauVague').textContent = conf.titre;
+  Son.musique(conf.bot ? 'arene' : AIRS[conf.bg] || 'lacs'); for (const v of conf.vagues || []) for (const m of v) { if (m.boss) Son.prepare(airDe(m)); if (m.boss || m.geant) sprite('b/' + m.id).then(fixe); if (m.phase2) sprite('b/' + m.phase2.s).then(fixe); } montreEcran('combat'); fabriqueCartes(); taille(); $('bandeauVague').textContent = conf.titre;
   if (conf.pv0) H.forEach((h) => { const k = conf.pv0[h.cle]; if (k !== undefined) h.pv = Math.max(1, Math.round(h.max * Math.min(1, k))); });
   { const br = H.find((h) => h.cle === 'broussart'); if (br) H.forEach((h) => { h.bou = Math.round(br.max * .09 * sigK(br.u.s)); }); const es = H.find((h) => h.cle === 'escarbille'); if (es) bat.spark += .15 * sigK(es.u.s); }
   H.forEach((h) => { h.x = -60; h.occupe = true; }); placesCombat(); H.forEach((h) => { h.y = h.hy; });
@@ -30,7 +30,7 @@ async function lanceCombat(conf) {   // conf : { equipe, vagues | bot, bg, titre
   if (conf.regle?.n) setTimeout(() => { if (bat?.j === j) dire(`${conf.regle.n} : ${conf.regle.t}`); }, 700);
   await Promise.all(H.map((h, i) => attend(i * .06).then(() => vers(h, { x: h.hx }, .45)))); H.forEach((h) => { h.occupe = false; }); if (bat?.j !== j) return; entreeVague();
 }
-const solC = () => H - $('bC').offsetHeight * W / toile.clientWidth;
+let solV = 0, solT = -1, solK = ''; const solC = () => { const n = performance.now(), k = W + 'x' + H; if (k !== solK || n - solT > 400) { solK = k; solT = n; solV = H - $('bC').offsetHeight * W / toile.clientWidth; } return solV; };   // lire la page a chaque image la force a tout remettre en place
 function placesCombat() {
   if (!bat) return; const S = solC(), rang = [.56, .755, .955], A = (n) => n <= 3 ? [[.27, 0], [.17, 1], [.27, 2]] : [[.36, 0], [.12, 0], [.30, 1], [.08, 1], [.36, 2], [.12, 2]];
   const met = (L, cote) => { const P = A(L.length); L.forEach((u, i) => { const [x, r] = P[i]; let X = W * x, Y = S * rang[r] - 6; if (cote && !bat.arene) { const n = L.length; if (u.boss) { X = W * ({ ignaroc: .32, asterion: .335, karapas: .175 }[u.id] || .27); Y = S * (u.id === 'karapas' ? .825 : .86); } else if (n === 1) { X = W * .24; Y = S * .78; } else if (n === 2) { X = W * [.30, .20][i]; Y = S * [.62, .90][i]; } else if (n === 3) { X = W * [.32, .15, .28][i]; } else { X = W * [.36, .14, .34, .12][i]; Y = S * [.58, .68, .86, .95][i]; } } u.hx = cote ? W - X : X; u.hy = Y; if (!u.occupe) { u.x = u.hx; u.y = u.hy; } }); };
@@ -125,7 +125,7 @@ async function tourEnnemi() {
   await Promise.all(file); if (bat?.j !== j) return; if (!vivants(b.H).length) return finCombat(false); if (!vivants(b.M).length) { b.tour = true; return finAction(); } debutTour();
 }
 function finCombat(ok) { const b = bat; for (const q in REGLE) delete REGLE[q]; b.tour = false; b.fini = true; b.fin(ok, b); }
-function quitteCombat() { bat = null; coupe = null; taches.length = 0; }
+function quitteCombat() { if (bat) lache(); bat = null; coupe = null; taches.length = 0; }
 
 // ---------------------------------------------------------------- cartes des heros
 function fabriqueCartes() { $('cartes').textContent = ''; cartes.length = 0; bat.H.forEach((h) => { const b = document.createElement('button'); b.className = 'carte cadre'; b.style.setProperty('--f', FOND[h.e]); b.append(visage(h.s, 46, FOND[h.e])); b.insertAdjacentHTML('beforeend', `<span class="ets"></span><span class="infos"><b class="ombre">${UNITES[h.cle].n}</b><span class="barre"><i></i></span><span class="barre fu"><i></i></span></span>`); b.setAttribute('aria-label', 'Attaquer avec ' + h.n); gestes(b, h); $('cartes').append(b); cartes.push(b); }); majBoutonsCombat(); majCartes(); }
@@ -134,7 +134,8 @@ function gestes(b, h) {   // toucher : attaquer ; glisser vers le bas ou appui l
   b.onpointerdown = (e) => { y0 = e.clientY; fait = false; clearTimeout(m); m = setTimeout(garde, 420); try { b.setPointerCapture(e.pointerId); } catch (x) { } }; b.onpointermove = (e) => { if (y0 !== null && e.clientY - y0 > 22) garde(); }; b.onpointerup = b.onpointercancel = () => { y0 = null; clearTimeout(m); }; b.oncontextmenu = (e) => e.preventDefault(); b.onclick = () => { if (fait) { fait = false; return; } attaque(h); };
 }
 const suivantSceau = (h) => { const m = chargeur(); return !!(bat?.tour && m?.charge && m.meca === 'sceaux' && h.pv > 0 && !h.fini && h.e === m.charge.ordre[m.charge.fait]); };
-function majCartes() { bat?.H.forEach((h, i) => { const b = cartes[i]; if (!b) return; const [p, f] = b.querySelectorAll('.barre i'), ez = b.querySelector('.ets'), ek = Object.keys(h.ets || {}).join() + (h.bou > 0 ? '+' : ''); if (ez.dataset.k !== ek) { ez.dataset.k = ek; ez.innerHTML = Object.keys(h.ets || {}).map(pastille).join('') + (h.bou > 0 ? '<i class="bou"></i>' : ''); } p.style.transform = `scaleX(${h.pv / h.max})`; p.style.background = h.pv / h.max < .3 ? 'var(--rouge)' : ''; f.style.transform = `scaleX(${Math.min(1, h.fu / 100)})`; b.classList.toggle('fini', !!h.fini && h.pv > 0); b.classList.toggle('ko', h.pv <= 0); b.classList.toggle('garde', !!h.garde && h.pv > 0); b.classList.toggle('marque', (!!h.marque && !h.garde && h.pv > 0) || suivantSceau(h)); b.classList.toggle('pret', h.fu >= 100 && !h.fini && bat.tour); }); }
+let cartesV = 0; function majCartes() { if (!cartesV) cartesV = requestAnimationFrame(() => { cartesV = 0; peintCartes(); }); }
+function peintCartes() { bat?.H.forEach((h, i) => { const b = cartes[i]; if (!b) return; const [p, f] = b.querySelectorAll('.barre i'), ez = b.querySelector('.ets'), ek = Object.keys(h.ets || {}).join() + (h.bou > 0 ? '+' : ''); if (ez.dataset.k !== ek) { ez.dataset.k = ek; ez.innerHTML = Object.keys(h.ets || {}).map(pastille).join('') + (h.bou > 0 ? '<i class="bou"></i>' : ''); } p.style.transform = `scaleX(${h.pv / h.max})`; p.style.background = h.pv / h.max < .3 ? 'var(--rouge)' : ''; f.style.transform = `scaleX(${Math.min(1, h.fu / 100)})`; b.classList.toggle('fini', !!h.fini && h.pv > 0); b.classList.toggle('ko', h.pv <= 0); b.classList.toggle('garde', !!h.garde && h.pv > 0); b.classList.toggle('marque', (!!h.marque && !h.garde && h.pv > 0) || suivantSceau(h)); b.classList.toggle('pret', h.fu >= 100 && !h.fini && bat.tour); }); }
 function majBoutonsCombat() { $('bAuto').setAttribute('aria-pressed', etat.auto); $('bVit').textContent = '×' + etat.vit; }
 
 // ---------------------------------------------------------------- dessin
@@ -194,7 +195,10 @@ function sceneCombat(dt) {
   flot(b, S, dt); astres(b, arret > 0 ? 0 : dt); joueFx(arret > 0 ? 0 : dt); effets(dt); for (const m of b.M) { if (m.et && (m.et.l += dt) < .14) etoile(m.x, m.et.y, m.et.e, 1 - m.et.l / .2); barreVie(m); }
   jauges(b, dt); const sp = b.etincelle; if (sp && (sp.l += dt) < .7) texte('Étincelle !', Math.max(60, Math.min(W - 60, sp.x)), sp.y - Math.min(1, sp.l * 8) * 10, 22, '#ffe04a'); motsC(b, dt); g.restore(); dessineCoupe(dt, S);
 }
-function texte(t, x, y, n, c) { g.font = `400 ${Math.round(n * 1.04)}px Titre,Texte,sans-serif`; g.textAlign = 'center'; x = Math.round(x); y = Math.round(y); g.fillStyle = '#1c0a14'; for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [-2, 2]]) g.fillText(t, x + a, y + b); g.fillStyle = c; g.fillText(t, x, y); }
+const POLICE = (n) => `400 ${Math.round(n * 1.04)}px Titre,Texte,sans-serif`;
+function texte(t, x, y, n, c) {   // un texte et son contour, dessines une fois puis colles
+  if (g.vide) return; const m = garde_('t' + n + c + t, Math.ceil(String(t).length * n * .8) + 20, Math.ceil(n * 1.6) + 6, (q, o) => { q.font = POLICE(n); q.textAlign = 'center'; const X = o.width >> 1, Y = Math.round(n * 1.15) + 2; q.fillStyle = '#1c0a14'; for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [-2, 2]]) q.fillText(t, X + a, Y + b); q.fillStyle = c; q.fillText(t, X, Y); }); g.drawImage(m, Math.round(x) - (m.width >> 1), Math.round(y) - Math.round(n * 1.15) - 2);
+}
 function dessineCoupe(dt, S) {   // bandeau de Fureur
   if (!coupe) return; coupe.l += dt; const k = coupe.l / coupe.d; if (k >= 1) { coupe = null; return; } const h = coupe.h, C = EL[h.fx], e = k < .18 ? k / .18 : k > .82 ? (1 - k) / .18 : 1, hh = Math.round(140 * e), cy = Math.round(S * .46), z = h.cote ? -1 : 1; g.save(); g.beginPath(); g.rect(0, cy - hh / 2 | 0, W, hh); g.clip(); g.fillStyle = C[3]; g.fillRect(0, 0, W, H); for (let i = 0; i < 30; i++) { const y = cy - 72 + i * 5, x = (i * 97 + tps * (700 + i * 40)) % (W + 160) - 160; g.fillStyle = C[i % 3]; g.fillRect(z > 0 ? W - x | 0 : x, y, 60 + i % 5 * 26, 2 + i % 2); } g.setTransform(3, 0, 0, 3, 0, 0); const d = h.s.j.repos[0], t = d.t || [0, -h.h * .55]; pose(g, h.s, d, (W * (h.cote ? .68 : .32) + z * ((1 - Math.min(1, k * 5)) * -120 + k * 14)) / 3 - t[0] * (h.mi ? -1 : 1), cy / 3 - t[1] + 2, { miroir: h.mi }); g.restore(); g.fillStyle = C[1]; g.fillRect(0, (cy - hh / 2 | 0) - 3, W, 3); g.fillRect(0, (cy + hh / 2) | 0, W, 3); if (k > .1 && k < .9) { texte(h.ult + ' !', W * (h.cote ? .3 : .7), cy + 8, 30, '#fff'); }
 }
