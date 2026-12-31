@@ -148,7 +148,13 @@ function proposeMaj() {
   if (v === 'appli') { const P = pop('Nouvelle appli'); P.append(E_('p', '', 'Cette mise à jour demande de réinstaller l’APK, par-dessus celui-ci. Ta partie reste.')); boutonP(P, 'D’accord', fermePop, 'dore'); return; }
   const P = pop('Mise à jour prête'); P.append(E_('p', '', `La version ${v} est téléchargée. Ta partie est gardée.`)); boutonP(P, 'Relancer le jeu', () => { sauve(); Appli.garde(JSON.stringify(etat)); Appli.relance(); }, 'dore'); boutonP(P, 'Plus tard', fermePop);
 }
-setInterval(() => { if (majV) proposeMaj(); }, 1500);
+// ce qui a change, montre une fois par version (v : a changer a chaque sortie)
+const NEUF = { v: '1.2', L: [['L’appli se met à jour toute seule', 'Les nouveautés arrivent au lancement, sans rien réinstaller.', 'appli'], ['Mélisse et Vespère', 'Deux nouveaux héros à invoquer, quatre formes chacun.'], ['La Chasse', 'Un gardien géant par jour, à partir du combat 2-2.']] };
+function ditNeuf() {
+  if (etat.neuf === NEUF.v || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden || !$('conflit').hidden || !$('dialogue').hidden || !$('reglages').hidden) return; const connu = Object.keys(etat.gagnes || {}).length > 0; etat.neuf = NEUF.v; sauve(); if (!connu) return;
+  const P = pop('Quoi de neuf, version ' + NEUF.v); for (const [a, b, ou] of NEUF.L) { if (ou === 'appli' && !window.Appli) continue; const d = E_('div', 'benL'); d.append(E_('b', '', a), E_('small', '', b)); P.append(d); } boutonP(P, 'Jouer', fermePop, 'dore');
+}
+setInterval(() => { if ($('charge')) return; if (majV) proposeMaj(); else ditNeuf(); }, 1500);
 // bouton retour d'Android : ferme ce qui est ouvert, sinon revient a l'accueil, sinon laisse sortir
 window.retourAppli = () => { if (!$('conflit').hidden) return true; if (!$('reglages').hidden) { $('reglages').hidden = true; return true; } if (!$('pop').hidden) { fermePop(); return true; } if (!$('campP').hidden || !$('fin').hidden || !$('dialogue').hidden) return true; if (ecran === 'combat') return true; if (ecran === 'fiche') { $('fB').click(); return true; } if (ecran !== 'accueil') { va('accueil'); return true; } return false; };
 function ouvreReglages() { Nuage.dit(); const p = $('reglages'); p.hidden = !p.hidden; $('vMus').value = Math.round(Son.vol('vm') * 100); $('vEff').value = Math.round(Son.vol('ve') * 100); majSon(); }
