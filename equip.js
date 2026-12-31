@@ -77,8 +77,9 @@ const SIGNATURES = {
   morfil: { n: 'Moisson', t: (k) => `+${pc(45 * k)} % de dégâts contre un ennemi sous 35 % de PV` }, aubelin: { n: 'Dernière lueur', t: (k) => `relève le premier héros qui tombe, avec ${pc(25 * k)} % de PV` },
   escarbille: { n: 'Pluie d’étincelles', t: (k) => `les étincelles de l’équipe frappent ${pc(15 * k)} % plus fort` }, gresil: { n: 'Cœur de glace', t: (k) => `${pc(18 * k)} % de chance de geler celui qui le frappe` },
   melisse: { n: 'Le rucher', t: (k) => `l’équipe récupère ${pc(2 * k * 10) / 10} % de PV à chaque tour`.replace('.', ',') }, vespere: { n: 'Mauvais œil', t: (k) => `ses attaques ont ${pc(35 * k)} % de chance de laisser un état au hasard` },
+  raifort: { n: 'Deuxième éclair', t: (k) => `ses attaques ont ${pc(30 * k)} % de chance de frapper une seconde fois` }, oriflamme: { n: 'Drapeau levé', t: (k) => `+${pc(6 * k)} % de dégâts pour toute l’équipe tant qu’elle est debout` },
 };
-const signatureDe = (u) => SIGNATURES[u.id] ? { n: SIGNATURES[u.id].n, t: SIGNATURES[u.id].t(sigK(u.s)) } : { n: 'Instinct', t: `ses attaques ont ${pc(20 * sigK(u.s))} % de chance de laisser ${ETATS[formeDe(u).e].n}` };
+const signatureDe = (u) => SIGNATURES[u.id] ? { n: SIGNATURES[u.id].n, t: SIGNATURES[u.id].t(sigU(u)) } : { n: 'Instinct', t: `ses attaques ont ${pc(20 * sigK(u.s))} % de chance de laisser ${ETATS[formeDe(u).e].n}` };
 
 // ---------------------------------------------------------------- benedictions de l'Expedition
 const BENEDICTIONS = {

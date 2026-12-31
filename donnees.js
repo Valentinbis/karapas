@@ -4,12 +4,12 @@ const BAT = { feu: 'nature', nature: 'foudre', foudre: 'eau', eau: 'feu', lumier
 const avantage = (a, b) => BAT[a] === b ? 1.5 : BAT[b] === a && BAT[a] !== b ? .75 : 1;
 
 const ROLES = {
-  lame: { n: 'Lame', pv: 1, at: 1, df: 1, t: 'Frappe fort.' },
-  rempart: { n: 'Rempart', pv: 1.45, at: .72, df: 1.5, t: "Attire les coups. Sa Fureur protège toute l'équipe." },
-  souffle: { n: 'Souffle', pv: .95, at: .66, df: 1, t: "Chaque attaque soigne le plus blessé. Sa Fureur soigne toute l'équipe." },
-  elan: { n: 'Élan', pv: .86, at: .96, df: .86, t: "Chaque attaque remplit la Fureur des autres." },
-  entrave: { n: 'Entrave', pv: 1.05, at: .86, df: 1.05, t: 'Sa Fureur empêche les ennemis de jouer un tour.' },
-  forge: { n: 'Forge', pv: 1, at: .92, df: 1, t: "Sa Fureur donne +30 % d'attaque à toute l'équipe pendant deux tours." },
+  lame: { n: 'Dégâts', pv: 1, at: 1, df: 1, t: 'Frappe fort.' },
+  rempart: { n: 'Tank', pv: 1.45, at: .72, df: 1.5, t: "Attire presque tous les coups. Sa Fureur protège toute l'équipe." },
+  souffle: { n: 'Soin', pv: .95, at: .66, df: 1, t: "Chaque attaque soigne le plus blessé. Sa Fureur soigne toute l'équipe." },
+  elan: { n: 'Soutien', pv: .86, at: .96, df: .86, t: "Chaque attaque remplit la Fureur des autres." },
+  entrave: { n: 'Soutien', pv: 1.05, at: .86, df: 1.05, t: 'Sa Fureur empêche les ennemis de jouer un tour.' },
+  forge: { n: 'Soutien', pv: 1, at: .92, df: 1, t: "Sa Fureur donne +30 % d'attaque à toute l'équipe pendant deux tours." },
   meute: { n: 'Créature', pv: .85, at: .78, df: .82, t: 'Compagnon de route. Plus fort en meute.' },
 };
 // statistiques de base par nombre d'etoiles
@@ -37,6 +37,8 @@ const UNITES = {
   gresil: { n: 'Grésil', role: 'rempart', formes: quatre('eau', [['gresil1', 'Grésil', 'Prisonnier de la glace', 3, 'lacs'], ['gresil2', 'Brise-Gel', 'Il se souvient d’un village', 5, 'lacs'], ['gresil3', 'Vieux-Givre', 'Celui qui retint l’avalanche', 7, 'lacs'], ['gresil4', 'Dégel', 'L’homme sous la glace', 9, 'astre']]), ult: 'Avalanche', rare: 4 },
   melisse: { n: 'Mélisse', role: 'souffle', formes: quatre('nature', [['melisse1', 'Mélisse', 'Petite apicultrice', 2, 'bois'], ['melisse2', 'Belle-Ruche', 'Celle que les abeilles suivent', 3, 'bois'], ['melisse3', 'Dame-Cire', 'Gardienne des rayons', 4, 'lacs'], ['melisse4', 'Reine-Miel', 'La ruche entière', 6, 'temple']]), ult: 'Pluie de miel', rare: 4 },
   vespere: { n: 'Vespère', role: 'entrave', formes: quatre('ombre', [['vespere1', 'Vespère', 'Mauvaise élève', 3, 'bois'], ['vespere2', 'Œil-de-Lune', 'Diseuse de mauvais sorts', 6, 'astre'], ['vespere3', 'Lune-Rousse', 'Celle qu’on ne regarde pas', 7, 'volcan'], ['vespere4', 'Mère-des-Nuits', 'La nuit la regarde', 9, 'astre']]), ult: 'Nuit sans lune', rare: 4 },
+  raifort: { n: 'Raifort', role: 'lame', formes: quatre('foudre', [['raifort1', 'Raifort', 'Sabreur sans maître', 3, 'bois'], ['raifort2', 'Coup-de-Tonnerre', 'Celui qui marche devant l’orage', 5, 'temple'], ['raifort3', 'Sabre-d’Orage', 'Général oublié', 7, 'astre'], ['raifort4', 'Grand-Tonnerre', 'Le tambour du ciel', 6, 'temple']]), ult: 'Mille tonnerres', rare: 4 },
+  oriflamme: { n: 'Oriflamme', role: 'forge', formes: quatre('lumiere', [['oriflamme1', 'Oriflamme', 'Petite porte-drapeau', 2, 'lacs'], ['oriflamme2', 'Porte-Étendard', 'Celle qui avance la première', 4, 'lacs'], ['oriflamme3', 'Haute-Bannière', 'Capitaine des ailes', 6, 'temple'], ['oriflamme4', 'Victoire', 'Celle qu’on suit jusqu’au bout', 8, 'temple']]), ult: 'Haut les cœurs', rare: 4 },
   goutille: { n: 'Goutille', role: 'meute', bete: 1, h: 78, d: 1.13, formes: seul('goutille', 'Goutille', 'eau', [.5], 'Créature des mares', 'lacs'), ult: 'Trombe', rare: 1 },
   ronceline: { n: 'Ronceline', role: 'meute', bete: 1, h: 96, d: 1.27, formes: seul('ronceline', 'Ronceline', 'nature', [.52], 'Créature des ronces', 'bois'), ult: 'Épines', rare: 1 },
   voltigerbe: { n: 'Voltigerbe', role: 'meute', bete: 1, h: 118, d: 1.3, formes: seul('voltigerbe', 'Voltigerbe', 'foudre', [.56], 'Créature des orages', 'bois'), ult: 'Pique', rare: 1 },
@@ -83,12 +85,12 @@ const nomDe = (u) => formeDe(u).n;
 function statsDe(u, syn = []) {
   const [pv, at, df] = RANG[u.s], r = ROLES[UNITES[u.id].role], k = (1 + .06 * (u.niv - 1)) * (1 + .05 * (u.lien || 0)), b = { pv: 1, at: 1, df: 1 }, e = formeDe(u).e;
   for (const s of syn) { const x = s.effet(u, e); if (x) for (const q in x) b[q] = (b[q] || 1) + x[q]; }
-  const re = effetsDe(u, e); for (const q of ['pv', 'at', 'df']) if (re[q]) b[q] += re[q] / 100; const pl = re.plat, z = u.bot ? forceNiv(u.niv) : 1;
-  return { pv: Math.round((pv * r.pv * k + pl.pv) * b.pv * z), at: Math.round((at * r.at * k + pl.at) * b.at * z), df: Math.round((df * r.df * k + pl.df) * b.df * z), e, ef: re };
+  const re = effetsDe(u, e), ty = GENRE_K[UNITES[u.id].bete && typeDe(u.id)], ev = evDe(u); if (ev >= 2) for (const q of ['pv', 'at', 'df']) b[q] += ev >= 4 ? .2 : .1; if (ev >= 4) re.fu0 = (re.fu0 || 0) + 40; for (const q of ['pv', 'at', 'df']) if (re[q]) b[q] += re[q] / 100; const pl = re.plat, z = u.bot ? forceNiv(u.niv) : 1;
+  return { pv: Math.round((pv * r.pv * k * (ty?.pv || 1) + pl.pv) * b.pv * z), at: Math.round((at * r.at * k * (ty?.at || 1) + pl.at) * b.at * z), df: Math.round((df * r.df * k * (ty?.df || 1) + pl.df) * b.df * z), e, ef: re };
 }
 // les ennemis et les bots suivent : leur force monte avec le niveau, comme l'equipement du joueur
 const forceNiv = (n) => 1 + .3 * Math.min(1, (n - 1) / 9) + 2 * Math.min(1, Math.max(0, n - 8) / 80), CRIT = 5, CDMG = 50;
-const puissance = (u, syn) => { const s = statsDe(u, syn), e = s.ef, v = (q) => e[q] || 0, c = Math.min(100, CRIT + v('crit')) / 100 * (CDMG + v('cdmg')) / 100; return Math.round(s.pv * .35 * (1 + (v('regen') * 5 + v('epine') * .3) / 100) + s.at * 3.2 * (1 + c) / 1.025 * (1 + (v('gfu') * .3 + v('ult') * .3 + v('etin') * .15 + v('boss') * .15 + v('vol') * .8 + v('fu0') * .12 + v('soin') * .2) / 100) + s.df * 1.4); };
+const puissance = (u, syn) => { const s = statsDe(u, syn), e = s.ef, v = (q) => e[q] || 0, c = Math.min(100, CRIT + v('crit')) / 100 * (CDMG + v('cdmg')) / 100; return Math.round(s.pv * .35 * (1 + (v('regen') * 5 + v('epine') * .3) / 100) + s.at * 3.2 * (1 + c) / 1.025 * (1 + (v('gfu') * .3 + v('ult') * .3 + v('etin') * .15 + v('boss') * .15 + v('vol') * .8 + v('fu0') * .12 + v('soin') * .2) / 100) * (evDe(u) ? 1.12 : 1) + s.df * 1.4); };
 
 // ---------------------------------------------------------------- synergies
 const SYNERGIES = [
@@ -101,6 +103,9 @@ const SYNERGIES = [
   { id: 'banquise', n: 'Banquise', t: 'Nérine et Grésil : +20 % de PV et de défense pour eux deux', duo: ['nerine', 'gresil'], effet: (u) => ['nerine', 'gresil'].includes(u.id) ? { pv: .20, df: .20 } : null },
   { id: 'miel', n: 'Miel sauvage', t: 'Broussart et Mélisse : +12 % de PV pour toute l’équipe', duo: ['broussart', 'melisse'], effet: () => ({ pv: .12 }) },
   { id: 'sabbat', n: 'Sabbat', t: 'Morfil et Vespère : +20 % d’attaque pour eux deux', duo: ['morfil', 'vespere'], effet: (u) => ['morfil', 'vespere'].includes(u.id) ? { at: .20 } : null },
+  { id: 'tambours', n: 'Tambours du ciel', t: 'Éclisse et Raifort : +20 % d’attaque pour eux deux', duo: ['eclisse', 'raifort'], effet: (u) => ['eclisse', 'raifort'].includes(u.id) ? { at: .20 } : null },
+  { id: 'aube', n: 'Lever du jour', t: 'Aubelin et Oriflamme : +12 % de PV et de défense pour toute l’équipe', duo: ['aubelin', 'oriflamme'], effet: () => ({ pv: .12, df: .12 }) },
+  { id: 'trinite', n: 'Trinité', t: 'Un tank, un soin et un héros de dégâts : +8 % à toutes les stats', si: (E) => ['tank', 'soin', 'degats'].every((x) => E.some((u) => typeDe(u.id) === x)), effet: () => ({ pv: .08, at: .08, df: .08 }) },
   { id: 'meute', n: 'Meute', t: '3 créatures ou plus : +25 % de PV et d’attaque pour elles', si: (E) => E.filter((u) => UNITES[u.id].bete).length >= 3, effet: (u) => UNITES[u.id].bete ? { pv: .25, at: .25 } : null },
   ...Object.keys(ELEM).map((e) => ({ id: 'r_' + e, n: 'Accord ' + ELEM[e], t: `2 alliés ${ELEM[e]} : +15 % d’attaque pour eux`, si: (E) => E.filter((u) => formeDe(u).e === e).length >= 2, effet: (u, x) => x === e ? { at: .15 } : null })),
 ];
@@ -158,7 +163,7 @@ function suites(u) { return UNITES[u.id].formes.filter((f) => f.s === u.s + 1 &&
 // ---------------------------------------------------------------- invocations
 const PRIX = 100, PITIE = 15, TAUX = .15, LIEN_MAX = 10;
 function tire(s, force, neuf) { s.pitie = (s.pitie || 0) + 1; const h = force || s.pitie >= PITIE || Math.random() < TAUX; if (h) s.pitie = 0; let L = h ? HEROS.filter((x) => x !== 'tizon' || Math.random() < .5) : betesDe(s); if (h && neuf) { const N = HEROS.filter((x) => x !== 'nerine' && !s.unites.some((u) => u.id === x)); if (N.length) L = N; } return recoit(s, L[Math.random() * L.length | 0]); }
-function recoit(s, id) { const u = s.unites.find((x) => x.id === id); if (!u) { const n = { id, s: 1, f: UNITES[id].formes[0].id, niv: 1, xp: 0, lien: 0 }; s.unites.push(n); return { id, neuf: true }; } if (u.lien < LIEN_MAX) { u.lien++; return { id, lien: u.lien }; } s.cristaux += 40; return { id, rendu: 40 }; }
+function recoit(s, id) { const u = s.unites.find((x) => x.id === id); if (!u) { const n = { id, s: 1, f: UNITES[id].formes[0].id, niv: 1, xp: 0, lien: 0 }; s.unites.push(n); return { id, neuf: true }; } if (u.lien < LIEN_MAX) { u.lien++; return { id, lien: u.lien }; } s.cristaux += 40; if (!UNITES[id].bete) s.souv = (s.souv || 0) + SOUV_DOUBLE; return { id, rendu: 40 }; }
 
 // ---------------------------------------------------------------- arene : comptes bots
 const PSEUDOS = ['Kaorin', 'LeDugong', 'Mamie_Critique', 'Pixelou', 'Sorbet', 'NoxBelette', 'Tartiflou', 'Zéphyrine', 'Croquemage', 'JeanTorche', 'Biscotte', 'Ravioleur', 'Lunatik', 'GrosMinou', 'Ordalie', 'PoissonLune', 'Cassoulet', 'Vesper', 'Moufette', 'Tonton_Garde', 'Ysaline', 'Barbotine', 'Patator', 'Grimoirette', 'ChouRouge', 'Ombreline', 'Dédé_le_Preux', 'Myrtille', 'Fracasse', 'Bouldogre', 'Pamplemage', 'Siroco', 'Aspirine', 'Trompette', 'Nimbus', 'Raclette', 'Écureuil', 'Hippolyte', 'Tisane', 'Marmotton', 'Galurin', 'Pétrichor', 'Loutre_Royale', 'Cornichon', 'Brindille', 'Foudrette', 'Gribouille', 'Capitaine_Flan', 'Silex', 'Bergamote', 'Turlupin', 'Ondine', 'Gourdin', 'Papillote', 'Quetsche', 'Rocambole', 'Saperlipop', 'Zigzag', 'Vermicelle'];
@@ -176,5 +181,5 @@ function bots(debut, maintenant = Date.now()) {   // chaque bot joue a son rythm
 }
 const gainArene = (moi, lui) => Math.max(8, Math.min(40, Math.round(22 + (lui - moi) / 14))), perteArene = (moi, lui) => Math.max(4, Math.min(20, Math.round(10 + (moi - lui) / 22)));
 
-const DEPART = () => ({ v: 1, debut: Date.now(), cristaux: 100, essence: 0, pitie: 0, offert: false, son: 0, diff: 0, chap: 0, gagnes: {}, unites: [{ id: 'tizon', s: 1, f: '1', niv: 1, xp: 0, lien: 0 }, { id: 'goutille', s: 1, f: 'goutille', niv: 1, xp: 0, lien: 0 }, { id: 'ronceline', s: 1, f: 'ronceline', niv: 1, xp: 0, lien: 0 }], equipe: ['tizon', 'goutille', 'ronceline'], arene: { p: 1000, v: 0, d: 0 }, auto: false, vit: 1, vu: {}, rel: {}, stat: {}, succes: {}, jour: null, tour: 0, donj: {}, camp: 0, or: 0, ec: 0, sac: [], numO: 0, et: {}, cof: {}, but: 0, exp: null, expM: 0 });
-if (typeof module !== 'undefined') module.exports = { RELIQUES, REL_MAX, effetsRel, texteRel, REGLE, rangDuNiveau, alea, ELEM, xpPour, UNITES, HEROS, BETES, CHAPITRES, niveau, CHARGE, seuilDe, BOSS, DIFF, SYNERGIES, synergiesDe, statsDe, ennemi, degats, ULT, xpCombat, essCombat, gagneXp, suites, COUT_EVO, niveauMax, bots, DEPART, RANG, forceNiv, CRIT, CDMG, tire, recoit, formeDe, puissance, avantage, PITIE, niveauBot };
+const DEPART = () => ({ v: 1, debut: Date.now(), cristaux: 100, essence: 0, pitie: 0, offert: false, son: 0, diff: 0, chap: 0, gagnes: {}, unites: [{ id: 'tizon', s: 1, f: '1', niv: 1, xp: 0, lien: 0 }, { id: 'goutille', s: 1, f: 'goutille', niv: 1, xp: 0, lien: 0 }, { id: 'ronceline', s: 1, f: 'ronceline', niv: 1, xp: 0, lien: 0 }], equipe: ['tizon', 'goutille', 'ronceline'], arene: { p: 1000, v: 0, d: 0 }, auto: false, vit: 1, vu: {}, rel: {}, stat: {}, succes: {}, jour: null, tour: 0, donj: {}, camp: 0, or: 0, ec: 0, sac: [], numO: 0, et: {}, cof: {}, but: 0, exp: null, expM: 0, mat: {}, souv: 0, epr: {} });
+if (typeof module !== 'undefined') module.exports = { ROLES,  RELIQUES, REL_MAX, effetsRel, texteRel, REGLE, rangDuNiveau, alea, ELEM, xpPour, UNITES, HEROS, BETES, CHAPITRES, niveau, CHARGE, seuilDe, BOSS, DIFF, SYNERGIES, synergiesDe, statsDe, ennemi, degats, ULT, xpCombat, essCombat, gagneXp, suites, COUT_EVO, niveauMax, bots, DEPART, RANG, forceNiv, CRIT, CDMG, tire, recoit, formeDe, puissance, avantage, PITIE, niveauBot };

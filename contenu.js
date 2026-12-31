@@ -1,5 +1,5 @@
 // Karapas : l'histoire, la Tour, les donjons, les quetes, les succes et le camp. Aucun affichage ici.
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'), require('./progres.js'));
 
 // ---------------------------------------------------------------- l'histoire : [qui, ce qu'il dit], avant et apres un combat
 const HISTOIRE = {
@@ -70,7 +70,7 @@ const SUCCES = [
   ['etin', 'Synchronisé', 'étincelles', [100, 800, 3000, 10000, 30000]], ['fureur', 'Furieux', 'Fureurs lancées', [100, 600, 2500, 8000, 25000]], ['pare', 'Pas aujourd’hui', 'grandes attaques contrées', [1, 10, 40, 100, 250]],
   ['tour', 'Vertige', 'étages de la Tour', [5, 20, 50, 80, 100]], ['donjon', 'Fouineur', 'donjons finis', [5, 30, 100, 300, 800]], ['arene', 'Gladiateur', 'duels gagnés', [1, 15, 50, 150, 400]],
   ['forge', 'Forgeron', 'améliorations', [5, 40, 150, 500, 1500]], ['exp', 'Explorateur', 'expéditions finies', [1, 5, 15, 40, 100]],
-  ['heros', 'Belle équipe', 'héros trouvés', [2, 4, 6, 8, 10]], ['bete', 'Ménagerie', 'créatures trouvées', [3, 6, 10, 15]], ['evo', 'Métamorphose', 'évolutions', [1, 6, 15, 30, 50]], ['etoile', 'Légende vivante', 'étoiles sur un même héros', [3, 5, 6, 7, 8]], ['rel', 'Collectionneur', 'reliques différentes', [1, 5, 10, 16, 22]],
+  ['heros', 'Belle équipe', 'héros trouvés', [2, 4, 6, 9, 12]], ['bete', 'Ménagerie', 'créatures trouvées', [3, 6, 10, 15]], ['evo', 'Métamorphose', 'évolutions', [1, 6, 15, 30, 50]], ['epreuve', 'Face à soi-même', 'épreuves réussies', [1, 4, 10, 18, 30]], ['eveil', 'Mémoire vive', 'rangs d’éveil', [1, 5, 12, 25, 40]], ['etoile', 'Légende vivante', 'étoiles sur un même héros', [3, 5, 6, 7, 8]], ['rel', 'Collectionneur', 'reliques différentes', [1, 5, 10, 16, 22]],
 ];
 function valeurSucces(k, etat) { return k === 'tour' ? etat.tour : k === 'heros' ? etat.unites.filter((u) => !UNITES[u.id].bete).length : k === 'bete' ? etat.unites.filter((u) => UNITES[u.id].bete).length : k === 'etoile' ? Math.max(...etat.unites.map((u) => u.s)) : k === 'rel' ? Object.keys(etat.rel).length : etat.stat[k] || 0; }
 
@@ -90,7 +90,7 @@ const etoilesDe = (etat, ch, di) => [0, 1, 2, 3, 4].reduce((a, i) => a + (etat.e
 const primeCoffre = (ch, di, k) => { const niv = CHAPITRES[ch].niv[di][4]; return [{ cr: 60, or: orCombat(niv) * 3 }, { cr: 80, min: 3 }, { cr: 150, min: di >= 2 ? 4 : 3, ec: 20 + di * 10 }][k]; };
 
 // ---------------------------------------------------------------- ce qui s'ouvre au fil des combats : [combat a gagner, nom, phrase]
-const OUVRE = { chasse: [101, 'La Chasse', 'Un gardien géant par jour, trois essais, un classement.'], forge: [0, 'La forge', 'Améliore, recycle et fabrique ton équipement.'], donjons: [2, 'Les donjons', 'Six lieux pour chercher ce qui te manque.'], arene: [3, 'L’arène', 'Défie les équipes d’autres joueurs.'], tour: [4, 'La Tour', 'Cent étages, une règle spéciale tous les dix.'], exp: [4, 'L’expédition', 'Choisis ta route et tes bénédictions jusqu’au gardien.'] };
+const OUVRE = { puits: [104, 'Le puits aux souvenirs', 'De quoi éveiller tes héros, dans les donjons.'], chasse: [101, 'La Chasse', 'Un gardien géant par jour, trois essais, un classement.'], forge: [0, 'La forge', 'Améliore, recycle et fabrique ton équipement.'], donjons: [2, 'Les donjons', 'Six lieux pour chercher ce qui te manque.'], arene: [3, 'L’arène', 'Défie les équipes d’autres joueurs.'], tour: [4, 'La Tour', 'Cent étages, une règle spéciale tous les dix.'], exp: [4, 'L’expédition', 'Choisis ta route et tes bénédictions jusqu’au gardien.'] };
 const estOuvert = (etat, k) => !OUVRE[k] || !!etat.gagnes[OUVRE[k][0]], nomCombat = (q) => `${(q / 100 | 0) + 1}-${q % 5 + 1}`;
 
 // ---------------------------------------------------------------- le carnet : un objectif a la fois. [texte, pourquoi, fait ?, ou aller, prime]
@@ -105,6 +105,7 @@ const CARNET = [
   ['Choisis un talent', 'Au niveau 5, chaque héros apprend quelque chose.', (e) => e.unites.some((u) => u.tal && Object.keys(u.tal).length), 'talent', { or: 200 }],
   ['Bats Dormelac, combat 1-5', 'Perce son bouclier d’eau en enchaînant les coups.', combatQ(4), 'q4', { cr: 100 }],
   ['Fais évoluer un héros', 'Au niveau 10, avec 20 essences. Il change de forme et d’attaque.', (e) => e.stat.evo >= 1, 'evolution', { es: 60 }],
+  ['Finis un sanctuaire', 'Il donne les matériaux pour évoluer. L’élément du jour en donne deux fois plus.', (e) => e.stat.sanct >= 1, 'donjons', { cr: 60 }],
   ['Porte une relique', 'La cinquième place de chaque héros. On en trouve dans la crypte.', (e) => e.unites.some((u) => u.rel), 'donjons', { cr: 60 }],
   ['Fabrique un objet', 'Recycle ce qui ne sert plus, puis choisis la panoplie et la place.', (e) => e.stat.fab >= 1, 'fabrique', { or: 400, ec: 20 }],
   ['Termine une expédition', 'Les bénédictions se cumulent jusqu’au gardien.', (e) => e.stat.exp >= 1, 'exp', { cr: 150 }],
@@ -118,6 +119,8 @@ const CARNET = [
   ['Récolte les 15 étoiles du chapitre 1', 'Sans perdre de héros, et vite.', (e) => etoilesDe(e, 0, 0) >= 15, 'carte0', { cr: 150 }],
   ['Bats Astérion, combat 3-5', 'Mets en Garde les héros qu’il marque.', combatQ(204), 'q204', { cr: 200 }],
   ['Amène un héros à 5 étoiles', 'Une aura l’entoure à partir de là.', (e) => e.unites.some((u) => u.s >= 5), 'evolution', { es: 600 }],
+  ['Réussis une Épreuve', 'À 4 étoiles, chaque héros affronte son reflet avant d’évoluer.', (e) => e.stat.epreuve >= 1, 'evolution', { cr: 150 }],
+  ['Éveille un héros', 'Dès 4 étoiles, avec des souvenirs du puits.', (e) => e.unites.some((u) => evDe(u) >= 1), 'eveil', { cr: 200 }],
   ['Porte un objet légendaire', 'Une fabrication sur dix au plus en donne un.', (e) => porte(e, (o) => o.r >= 4), 'fabrique', { ec: 60 }],
   ['Monte 30 étages de la Tour', 'Le Sablier attend au cinquantième.', (e) => e.tour >= 30, 'tour', { cr: 200 }],
   ['Réveille Karapas, combat 4-5', 'Frappe ses sceaux dans l’ordre.', combatQ(304), 'q304', { cr: 300 }],
