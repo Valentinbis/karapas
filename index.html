@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Karapas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#140d22">
+<link rel="preload" href="texte500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="jeu">
+  <canvas id="scene" aria-label="Scène de jeu"></canvas>
+  <div id="res"><button class="bSon" aria-label="Réglages du son"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z" fill="#ffe08a"/><path class="ondes" d="M7 4h1v4H7zM9 2h1v2H9zM10 4h1v4h-1zM9 8h1v2H9z" fill="#ffe08a"/><path class="croix" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z" fill="#ff6a4c"/></svg></button><span data-m="ess"><i class="ess"></i> <b id="rE">0</b></span><span data-m="ec"><i class="ico mini" style="--c:6;--r:0"></i> <b id="rP">0</b></span><span data-m="or"><i class="ico mini" style="--c:5;--r:0"></i> <b id="rO">0</b></span><span data-m="gem"><i class="gem"></i> <b id="rC">0</b></span></div>
+  <div id="hautCombat" hidden><button id="bFuite" class="cadre ombre" aria-label="Quitter le combat">✕</button><div id="titreC" class="ombre"><span id="bandeauVague"></span><small id="numVague"></small></div><button id="bVit" class="cadre ombre" aria-label="Vitesse">×1</button><button id="bAuto" class="cadre ombre" aria-pressed="false">Auto</button></div>
+  <button class="bSon cadre" id="bSonC" aria-label="Réglages du son"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z" fill="#ffe08a"/><path class="ondes" d="M7 4h1v4H7zM9 2h1v2H9zM10 4h1v4h-1zM9 8h1v2H9z" fill="#ffe08a"/><path class="croix" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z" fill="#ff6a4c"/></svg></button>
+  <div id="synCombat" hidden></div>
+  <section id="e_accueil" class="bas pan" hidden><div id="acc"></div></section>
+  <section id="e_carte" class="bas pan" hidden><button id="retM" class="onglet retour" hidden>‹ Aventure</button><div id="histoire"><div id="chaps"><button id="chP" class="onglet" aria-label="Chapitre précédent">‹</button><div id="chN"></div><button id="chS" class="onglet" aria-label="Chapitre suivant">›</button></div><div id="diffs" class="onglets"></div><div id="mapC"></div><div id="cofs"></div><div id="modesC"></div></div><div id="tour" hidden></div><div id="donjons" hidden></div><div id="exp" hidden></div><div id="chasse" hidden></div></section>
+  <div id="parole" class="cadre" hidden></div>
+  <section id="e_forge" class="bas pan" hidden><div id="ongF" class="onglets"><button class="onglet" data-o="ameliorer">Améliorer</button><button class="onglet" data-o="recycler">Recycler</button><button class="onglet" data-o="fabriquer">Fabriquer</button></div><div id="fL"></div></section>
+  <section id="e_quetes" class="bas pan" hidden><button class="onglet retour" data-r>‹ Accueil</button><div id="ongQ" class="onglets"><button class="onglet" data-o="jour">Du jour</button><button class="onglet" data-o="succes">Succès</button></div><div id="qL"></div></section>
+  <section id="e_equipe" class="bas pan" hidden><div class="tit"><span>Puissance <b id="puis"></b></span></div><div id="places"></div><div id="synA"></div><div class="rang serre"><button id="autoEq" class="cadre ombre">Meilleure équipe</button><button id="autoObj" class="cadre ombre">Équiper tout</button></div><div id="ongE" class="onglets"><button class="onglet" data-o="heros">Héros</button><button class="onglet" data-o="sac">Sac</button><button class="onglet" data-o="syn">Synergies</button></div><div id="syn"></div><div id="coll"></div><div id="sacE"></div></section>
+  <section id="e_invoquer" class="bas pan" hidden><div id="panInv"><p id="pit"></p><span class="barre fu"><i id="pitB"></i></span><div class="rang"><button id="i5" class="cadre dore ombre">5 invocations offertes, dont 2 héros</button><button id="i1" class="cadre ombre">×1 <small><i class="gem"></i> 100</small></button><button id="i10" class="cadre dore ombre">×10 <small><i class="gem"></i> 900</small></button></div><small id="taux"></small><div id="resInv"></div></div></section>
+  <button id="passe" class="cadre ombre" hidden>Passer</button>
+  <section id="e_arene" class="bas pan" hidden><button class="onglet retour" data-r>‹ Aventure</button><div id="aT"><div id="aR"></div><div id="aP"></div></div><div id="ongA" class="onglets"><button class="onglet" data-o="defi">Défis</button><button class="onglet" data-o="classement">Classement</button></div><div id="aD"></div><div id="aC"></div></section>
+  <button id="fB" class="cadre ombre" hidden>Retour</button><div id="slots" hidden></div>
+  <section id="e_fiche" class="bas" hidden><div class="lg"><strong id="fN" class="ombre"></strong><b id="fP" class="puisF"></b></div><div class="lg"><span id="fE"></span><small id="fV"></small></div><span class="barre xp" style="display:block"><i id="fX"></i></span><div id="fS"></div><div id="ongH" class="onglets"><button class="onglet" data-o="equipement">Équipement</button><button class="onglet" data-o="talents">Talents</button><button class="onglet" data-o="evolution">Évolution</button></div><div id="fC"></div></section>
+  <div id="e_combat" hidden><section id="bC" class="bas"><div id="cartes"></div><p id="aide" class="ombre" aria-live="polite"></p></section></div>
+  <nav id="nav"><button data-e="accueil"><i class="ico moy" style="--c:0;--r:0"></i><span>Accueil</span><i class="point" id="pt_accueil" hidden></i></button><button data-e="carte"><i class="ico moy" style="--c:1;--r:0"></i><span>Aventure</span><i class="point" id="pt_carte" hidden></i></button><button data-e="equipe"><i class="ico moy" style="--c:2;--r:0"></i><span>Équipe</span><i class="point" id="pt_equipe" hidden></i></button><button data-e="forge"><i class="ico moy" style="--c:3;--r:0"></i><span>Forge</span><i class="point" id="pt_forge" hidden></i></button><button data-e="invoquer"><i class="ico moy" style="--c:4;--r:0"></i><span>Invoquer</span><i class="point" id="pt_invoquer" hidden></i></button></nav>
+  <div id="fin" class="cadre" hidden><h2 id="finT" class="ombre"></h2><div id="finE"></div><p id="finP"></p><div id="finG"></div><div id="finX"></div><div id="finL"></div><button id="finBo" class="onglet"></button><div id="finB"><button id="finN" class="cadre dore ombre">Combat suivant</button><button id="finR" class="cadre ombre">Rejouer</button><button id="finC" class="cadre ombre">Retour</button></div></div>
+  <div id="reglages" class="cadre" role="dialog" aria-label="Réglages" hidden><h2 class="ombre">Réglages</h2><label for="vMus">Musique <output id="oMus"></output></label><input id="vMus" type="range" min="0" max="100" step="5"><label for="vEff">Bruitages <output id="oEff"></output></label><input id="vEff" type="range" min="0" max="100" step="5"><p id="sauveR">Sauvegarde : <span id="oSauve">sur cet appareil</span></p><button id="transR" class="onglet">Transférer ma partie</button><div class="rang"><button id="coupeR" class="cadre ombre">Couper le son</button><button id="fermeR" class="cadre dore ombre">Fermer</button></div></div>
+  <div id="voile" hidden></div><div id="pop" class="cadre boite" role="dialog" aria-live="polite" hidden></div>
+  <div id="campP" class="cadre boite" role="dialog" aria-label="Gains du camp" hidden></div>
+  <div id="dialogue" class="bas" hidden><button id="dialS" class="onglet">Passer</button><b id="dialN" class="ombre"></b><p id="dialT" aria-live="polite"></p></div>
+  <div id="conflit" class="cadre boite" role="alertdialog" aria-label="Choisir la partie à garder" hidden></div>
+  <div id="charge" class="ombre">Chargement…</div>
+</div>
+<script src="donnees.js"></script><script src="equip.js"></script><script src="contenu.js"></script><script src="moteur.js"></script><script src="son.js"></script><script src="combat.js"></script><script src="ecrans.js"></script><script src="aventure.js"></script><script src="forge.js"></script><script src="accueil.js"></script><script src="nuage.js"></script><script src="depart.js"></script>
+</body>
+</html>
