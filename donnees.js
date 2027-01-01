@@ -177,9 +177,10 @@ const EN = { goutille: ['eau', 1, .95, .9], ronceline: ['nature', 1.15, .95, 1.1
 // seuil : part des PV a retirer pour briser une charge ; coups : coups par heros vivant pour percer une bulle ; bonus : degats subis une fois etourdi ; souffle : degats d'un meteore sur les voisins ; renvoi : part des PV perdue par etoile renvoyee
 const CHARGE = { seuil: .07, coups: 1.3, bonus: 1.5, souffle: .3, renvoi: .025 };
 const seuilDe = (m, vifs) => m.meca === 'bulle' ? Math.ceil(vifs * CHARGE.coups) : (m.ref || m.max) * (m.vol ? .038 : CHARGE.seuil);
-function ennemi(code, niv, regle = {}) {
+function ennemi(code_, niv, regle = {}) {
+  const [code, trait] = code_.split('~');
   const geant = code[0] === '*', id = geant ? code.slice(1) : code, [e, a, b, c] = EN[id], [pv, at, df] = RANG[rangDuNiveau(niv)], k = 1 + .06 * (niv - 1), fo = (regle.force || 1) * forceNiv(niv);
-  return { id, e, niv, geant, boss: !!BOSS[id], charge0: BOSS[id]?.charge, meca: BOSS[id]?.meca, vol: BOSS[id]?.vol, force: BOSS[id]?.force, phase2: BOSS[id]?.phase2, n: BOSS[id]?.n || UNITES[id].n, pv: Math.round(pv * a * k * fo * 1.05 * (geant ? 4 : 1)), at: Math.round(at * b * k * fo * .92 * (geant ? 1.35 : 1) * (regle.colere ? 1.2 : 1)), df: Math.round(df * c * k * (regle.dur ? 1.6 : 1)), h: (BOSS[id] || UNITES[id]).h, d: (BOSS[id] || UNITES[id]).d, hits: BOSS[id]?.hits || UNITES[id].formes[0].hits };
+  return { id, e, niv, geant, trait, boss: !!BOSS[id], charge0: BOSS[id]?.charge, meca: BOSS[id]?.meca, vol: BOSS[id]?.vol, force: BOSS[id]?.force, phase2: BOSS[id]?.phase2, n: BOSS[id]?.n || UNITES[id].n, pv: Math.round(pv * a * k * fo * 1.05 * (geant ? 4 : 1) * (trait ? 1.15 : 1)), at: Math.round(at * b * k * fo * .92 * (geant ? 1.35 : 1) * (regle.colere ? 1.2 : 1)), df: Math.round(df * c * k * (regle.dur ? 1.6 : 1)), h: (BOSS[id] || UNITES[id]).h, d: (BOSS[id] || UNITES[id]).d, hits: BOSS[id]?.hits || UNITES[id].formes[0].hits };
 }
 const degats = (a, d, k = 1) => a.at * a.at / (a.at + d.df) * avantage(a.e, d.e) ** (REGLE.lune ? 2 : 1) * k * 1.15;
 const ULT = 2.1;

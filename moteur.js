@@ -28,6 +28,8 @@ function aura(c, s, d, x, y, e, fort, mi) {   // halo d'energie autour des grand
   for (let i = 0; i < n; i++) { const k = (tps * .9 + i / n) % 1; met((fort ? .44 : .36) * (1 - k), Math.round(Math.sin(tps * 5 + i * 2) * 2), -Math.round(k * (fort ? 26 : 15))); } met((fort ? .82 : .7) + (fort ? .18 : .3) * Math.sin(tps * 4) ** 2, 0, 0); c.globalAlpha = 1;
 }
 function visage(s, n, f, z = 1) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = f; x.fillRect(0, 0, n, n); x.setTransform(z, 0, 0, z, 0, 0); const d = s.j.repos[0], t = d.t || [d.o[0] + d.s[0] / 2, -60]; pose(x, s, d, n / 2 / z - t[0], n * .60 / z - t[1]); return c; }
+// une creature : son corps entier tient dans la case, en double finesse
+function visageB(s, n, f) { const c = document.createElement('canvas'), N = n * 2; c.width = c.height = N; c.style.width = c.style.height = n + 'px'; const x = c.getContext('2d'), d = s.j.repos[0], k = Math.min(1.6, N * 1.14 / Math.max(d.s[0], d.s[1])), t = d.t || [d.o[0] + d.s[0] / 2, d.o[1] + d.s[1] / 2], cx = (t[0] + d.o[0] + d.s[0] / 2) / 2, cy = (t[1] + d.o[1] + d.s[1] / 2) / 2; x.fillStyle = f; x.fillRect(0, 0, N, N); x.imageSmoothingEnabled = k < 1; x.imageSmoothingQuality = 'high'; x.setTransform(k, 0, 0, k, 0, 0); pose(x, s, d, N / 2 / k - cx, N * .52 / k - cy); return c; }
 
 document.fonts?.load('400 20px Titre').then(() => { SIL.clear(); silPx = 0; }).catch(() => {});   // un texte dessine avant l'arrivee de la police ne doit pas rester
 // ---------------------------------------------------------------- effets en pixels
