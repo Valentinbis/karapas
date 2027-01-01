@@ -11,8 +11,9 @@ const PANOPLIES = {
   comete: { n: 'Comète', de: 'de comète', ou: 'Le ciel brisé', c: '#c8a0ff', noms: ['Lance', 'Diadème', 'Robe', 'Amulette'], 2: { gfu: 15 }, 4: { fu0: 40 } },
   carapace: { n: 'Carapace', de: 'de carapace', ou: 'Karapas', c: '#8cdc48', noms: ['Marteau', 'Casque', 'Armure', 'Talisman'], 2: { df: 20 }, 4: { epine: 25, pv: 10 } },
   crocs: { n: 'Crocs', de: 'de crocs', ou: 'La tanière', c: '#ff5a7a', noms: ['Griffes', 'Masque', 'Fourrure', 'Collier'], 2: { crit: 10 }, 4: { cdmg: 40 } },
+  encre: { n: 'Encre', de: 'd’encre', ou: 'L’Envers', c: '#b088ff', noms: ['Plume', 'Masque', 'Manteau', 'Encrier'], 2: { boss: 12 }, 4: { vol: 7, at: 8 } },
 };
-const PANO_CH = ['rosee', 'braise', 'comete', 'carapace'], OBJ_MAX = 15, SAC_MAX = 160;
+const PANO_CH = ['rosee', 'braise', 'comete', 'carapace', 'encre'], OBJ_MAX = 15, SAC_MAX = 160;
 // libelles de toutes les stats du jeu : [nom court, phrase]
 const STATS = {
   pv: ['PV', (v) => `+${v} % de PV`], at: ['Attaque', (v) => `+${v} % d’attaque`], df: ['Défense', (v) => `+${v} % de défense`], crit: ['Critique', (v) => `+${v} % de chance de critique`], cdmg: ['Dégâts critiques', (v) => `+${v} % de dégâts critiques`],
@@ -92,7 +93,7 @@ const BENEDICTIONS = {
 };
 const texteBen = (k) => BENEDICTIONS[k].t || phrase(BENEDICTIONS[k].e) + (BENEDICTIONS[k].el ? ` (héros ${ELEM[BENEDICTIONS[k].el]})` : '');
 function tireBen(eq, pris, R_ = Math.random, n = 3) {   // la premiere transforme le sort d'un heros de l'equipe ; les autres renforcent
-  const els = new Set(eq.map((u) => formeDe(u).e)), K = Object.keys(BENEDICTIONS), un = (L) => L.splice(R_() * L.length | 0, 1)[0], T = K.filter((k) => BENEDICTIONS[k].h && !pris.includes(k) && eq.some((u) => u.id === BENEDICTIONS[k].h)), L = K.filter((k) => !BENEDICTIONS[k].h && (!BENEDICTIONS[k].el || els.has(BENEDICTIONS[k].el)) && pris.filter((x) => x === k).length < 3), o = [];
+  const els = new Set(eq.map((u) => formeDe(u).e)), K = Object.keys(BENEDICTIONS), un = (L) => L.splice(R_() * L.length | 0, 1)[0], T = K.filter((k) => BENEDICTIONS[k].h && !pris.includes(k) && eq.some((u) => u.id === BENEDICTIONS[k].h && u.ser !== BENEDICTIONS[k].k)), L = K.filter((k) => !BENEDICTIONS[k].h && (!BENEDICTIONS[k].el || els.has(BENEDICTIONS[k].el)) && pris.filter((x) => x === k).length < 3), o = [];
   if (T.length) o.push(un(T)); while (o.length < n) { const T2 = T.filter((k) => BENEDICTIONS[k].h !== BENEDICTIONS[o[0]].h); o.push(T2.length && o.length === 2 && R_() < .4 ? un(T2) : un(L)); } return o;
 }
 

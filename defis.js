@@ -24,7 +24,7 @@ const TRANSFO = {
   corbin: { f: ['Épidémie', 'Sa Fureur laisse aussi la Brûlure et le Lierre sur tous les ennemis.', (o) => o.E.forEach((m) => { o.etat(m, 'feu'); o.etat(m, 'nature'); })], a: ['Bec avide', 'Ses attaques rendent 2,5 % de PV à toute l’équipe.', (o) => o.A.forEach((a) => o.soigne(a, a.max * .025))] },
 };
 for (const id in TRANSFO) for (const k of ['f', 'a']) BENEDICTIONS[`t_${id}_${k}`] = { n: TRANSFO[id][k][0], h: id, k, t: TRANSFO[id][k][1], e: {} };
-const transfo = (h, k) => !h.cote && REGLE.ben?.includes(`t_${h.cle || h.id}_${k}`) ? TRANSFO[h.cle || h.id][k][2] : null;
+const transfo = (h, k) => !h.cote && (h.u?.ser === k || REGLE.ben?.includes(`t_${h.cle || h.id}_${k}`)) ? TRANSFO[h.cle || h.id][k][2] : null;
 
 // ---------------------------------------------------------------- les pactes : on choisit ses ennuis avant de partir, et le butin suit
 // p : points d'audace. f : regle du combat. x : ce que l'expedition en fait elle-meme
@@ -47,7 +47,7 @@ const prete = (id) => ({ id, s: SEM_S, f: UNITES[id].formes.filter((f) => f.s ==
 function semaineDu(w) {
   const r = alea(w * 7919 + 13), un = (L) => L[r() * L.length | 0], tas = (ty, n) => { const L = HEROS.filter((id) => typeDe(id) === ty), o = []; while (o.length < n) o.push(L.splice(r() * L.length | 0, 1)[0]); return o; };
   const H = [...tas('tank', 2), ...tas('degats', 2), ...tas('soutien', 2), ...tas('soin', 2)], defi = DEFI_K[w % DEFI_K.length], roi = ROIS[(w * 3 + (w / 4 | 0)) % ROIS.length], bg = un(['bois', 'lacs', 'volcan', 'astre', 'dos', 'temple']), M = [];
-  for (let n = 1; n <= SEM_N; n++) { const k = n < 3 ? 2 : 3, v = () => Array.from({ length: k }, () => un(PETITS)); M.push({ n, v: n === SEM_N ? [v(), [roi]] : n % 3 === 0 ? [v(), ['*' + un(GROS), un(PETITS)]] : n > 6 ? [v(), v(), v()] : [v(), v()], bg: n === SEM_N ? { vesna: 'lacs', ignaroc: 'caldeira', asterion: 'temple', karapas: 'coeur' }[roi] : bg }); }
+  for (let n = 1; n <= SEM_N; n++) { const k = n < 3 ? 2 : 3, v = () => Array.from({ length: k }, () => un(PETITS)); M.push({ n, v: n === SEM_N ? [v(), [roi]] : n % 3 === 0 ? [v(), ['*' + un(GROS), un(PETITS)]] : n > 6 ? [v(), v(), v()] : [v(), v()], bg: n === SEM_N ? { vesna: 'lacs', ignaroc: 'caldeira', asterion: 'temple', karapas: 'coeur', sansvisage: 'abime' }[roi] : bg }); }
   return { w, H, defi, roi, M };
 }
 const forceSem = (n, W) => (SEM_F[0] + SEM_F[1] * (n - 1)) * (SEM_D[W.defi] || 1) * (n < SEM_N ? 1 : W.roi === 'vesna' ? 1.12 : .92), primeSem = (n) => ({ cr: 15 + 5 * n, ...(n === 3 ? { ec: 30 } : n === 5 ? { min: 3 } : n === 7 ? { es: 500 } : n === 10 ? { min: 4 } : {}) });

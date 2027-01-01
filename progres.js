@@ -5,7 +5,7 @@ if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.
 const TYPES = { tank: { n: 'Tank', t: 'Attire les coups' }, soin: { n: 'Soin', t: 'Soigne l’équipe' }, degats: { n: 'Dégâts', t: 'Frappe fort' }, soutien: { n: 'Soutien', t: 'Renforce les autres' }, assassin: { n: 'Assassin', t: 'Vise l’arrière, souvent le soigneur, sauf derrière un tank' }, mage: { n: 'Mage', t: 'Touche toute une ligne' }, brute: { n: 'Bagarreur', t: 'Frappe le tank' } };
 const TYPE_R = { rempart: 'tank', souffle: 'soin', lame: 'degats', elan: 'soutien', entrave: 'soutien', forge: 'soutien' };
 // les creatures : ce qu'elles visent quand elles sont en face, et leur role quand elles sont avec nous
-const GENRE = { oursylve: 'tank', coquelune: 'tank', tatouroc: 'tank', grondelave: 'tank', fumerolle: 'tank', hibouscur: 'assassin', voltigerbe: 'assassin', oubliette: 'assassin', astrenard: 'assassin', luisarde: 'mage', meduline: 'mage' };
+const GENRE = { oursylve: 'tank', coquelune: 'tank', tatouroc: 'tank', grondelave: 'tank', fumerolle: 'tank', hibouscur: 'assassin', voltigerbe: 'assassin', oubliette: 'assassin', astrenard: 'assassin', luisarde: 'mage', meduline: 'mage', remontoir: 'assassin', encrelune: 'mage', miroitelle: 'soin' };
 const typeDe = (id) => GENRE[id] || TYPE_R[UNITES[id]?.role] || 'brute';
 const GENRE_K = { tank: { pv: 1.25, at: .85, df: 1.3 }, assassin: { pv: .9, at: 1.12, df: .9 }, mage: { pv: .95, at: 1.02, df: .95 }, brute: { pv: 1, at: 1.05, df: 1 } };   // allies seulement
 const MENACE = .82, ZONE_M = .42;   // part des coups que le tank attire ; force d'un mage sur chaque heros
@@ -60,6 +60,14 @@ function reflet(u, f = suites(u)[0]) {
   const st = statsDe({ id: u.id, s: u.s, f: u.f, niv: niveauMax(u), lien: 0, bot: 1 }), k = FORCE_R[u.s], ty = typeDe(u.id);
   return { id: f.id, sty: u.id, reflet: 1, cle0: u.id, e: f.e, niv: niveauMax(u), n: 'Reflet de ' + UNITES[u.id].n, ult: UNITES[u.id].ult, pv: Math.round(st.pv / (ROLES[UNITES[u.id].role].pv) * 6.2 * k), at: Math.round(st.at / ROLES[UNITES[u.id].role].at * .92 * k ** .5), df: Math.round(st.df / ROLES[UNITES[u.id].role].df * k ** .5), h: 150, d: 1.7, hits: f.hits.map((h) => h / 1.12), genre: ty === 'degats' ? 'assassin' : ty === 'tank' ? 'brute' : 'mage' };
 }
+// '@' dans un combat d'histoire : le reflet du heros le plus fort, sous la forme qu'il a maintenant
+function refletDe(u, niv) { const st = statsDe({ id: u.id, s: u.s, f: u.f, niv, lien: 0, bot: 1 }), f = formeDe(u), q = ROLES[UNITES[u.id].role], k = 2.0, ty = typeDe(u.id); return { id: f.id, sty: u.id, reflet: 1, cle0: u.id, e: f.e, niv, n: 'Reflet de ' + UNITES[u.id].n, ult: UNITES[u.id].ult, pv: Math.round(st.pv / q.pv * 5.2 * k), at: Math.round(st.at / q.at * .92 * k ** .5), df: Math.round(st.df / q.df * k ** .5), h: 150, d: 1.7, hits: f.hits.map((h) => UNITES[u.id].bete ? h : h / 1.12), genre: ty === 'degats' ? 'assassin' : ty === 'mage' ? 'mage' : 'brute' }; }
+const plusFort = (E) => [...E].filter((u) => !UNITES[u.id].bete).sort((a, b) => puissance(b) - puissance(a))[0] || E[0];
+const vaguesHist = (c, niv, E) => c.v.map((v) => v.map((m) => m === '@' ? refletDe(plusFort(E), niv) : ennemi(m, niv)));
+const blesseE = (L) => L.filter((m) => m.pv < m.max * .92).sort((a, b) => a.pv / a.max - b.pv / b.max)[0];
+// le Sans-Visage ne vole jamais tout le monde ; il prefere ceux qui frappent
+const volesDe = (L, mue, r = Math.random) => [...L].sort((a, b) => r() + (b.fu || 0) / 400 - r() - (a.fu || 0) / 400).slice(0, Math.min(mue ? 2 : 1, Math.max(0, L.length - 1)));
+const SOIN_E = (m) => m.boss ? .03 : m.geant || m.reflet ? .10 : .22;   // ce qu'une Miroitelle ennemie rend a chaque tour a la plus blessee
 function vaguesEpreuve(u, f) { const e = (f || suites(u)[0]).e, n = Math.max(1, niveauMax(u) - 3); return [SANCT_V[e][0].map((m) => ennemi(m, n)), [reflet(u, f)]]; }
 
-if (typeof module !== 'undefined') { module.exports = { TYPES, GENRE, GENRE_K, typeDe, genreE, estTank, viseQui, ZONE_M, MENACE, MAT_N, nomMat, FUSION, MAT_EVO, EPREUVES, matsDe, coutMat, aEpreuve, epreuveOk, manqueEvo, peutEvo, peutEpreuve, payeEvo, fusionne, elJour, double, SANCT_V, SANCT_BG, GAIN_S, SANCT_XP, gainSanct, gainHist, EVEIL, ULT_E, evDe, sigU, fuMax, manqueEveil, eveille, SOUV_DOUBLE, souvPuits, PUITS_V, reflet, vaguesEpreuve }; Object.assign(globalThis, module.exports); }
+if (typeof module !== 'undefined') { module.exports = { TYPES, GENRE, GENRE_K, typeDe, genreE, estTank, viseQui, ZONE_M, MENACE, MAT_N, nomMat, FUSION, MAT_EVO, EPREUVES, matsDe, coutMat, aEpreuve, epreuveOk, manqueEvo, peutEvo, peutEpreuve, payeEvo, fusionne, elJour, double, SANCT_V, SANCT_BG, GAIN_S, SANCT_XP, gainSanct, gainHist, EVEIL, ULT_E, evDe, sigU, fuMax, manqueEveil, eveille, SOUV_DOUBLE, souvPuits, PUITS_V, reflet, refletDe, plusFort, vaguesHist, blesseE, volesDe, SOIN_E, vaguesEpreuve }; Object.assign(globalThis, module.exports); }

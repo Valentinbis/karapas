@@ -57,7 +57,7 @@ function deckE(s, e) {   // l'equipe de la tour : on y met tout le monde, le jou
 function etageE(e, n) {
   const r = alea(n * 613 + e.charCodeAt(0) * 97 + e.charCodeAt(1)), un = (L) => L[r() * L.length | 0], proie = BAT[e], A = PETITS.filter((m) => UNITES[m].formes[0].e === proie), B = PETITS.filter((m) => BAT[UNITES[m].formes[0].e] !== e), b = () => r() < .45 && A.length ? un(A) : un(B), k = n < 8 ? 2 : 3, v = [Array.from({ length: k }, b)];
   if (n % 10 === 0) v.push([ROI_E[e]]); else if (n % 5 === 0) v.push(['*' + un(GROS)]); else v.push(Array.from({ length: n < 4 ? 1 : 2 }, b));
-  return { e, n, niv: niveauE(n), v, bg: n % 10 === 0 ? { vesna: 'lacs', ignaroc: 'caldeira', asterion: 'temple', karapas: 'coeur' }[ROI_E[e]] : FOND_E[e], f: { force: (FORCE_E[0] + FORCE_E[1] * n / ETAGES_E) * (n % 10 === 0 ? 1.05 : n % 5 === 0 ? .9 : 1) } };
+  return { e, n, niv: niveauE(n), v, bg: n % 10 === 0 ? { vesna: 'lacs', ignaroc: 'caldeira', asterion: 'temple', karapas: 'coeur', sansvisage: 'abime' }[ROI_E[e]] : FOND_E[e], f: { force: (FORCE_E[0] + FORCE_E[1] * n / ETAGES_E) * (n % 10 === 0 ? 1.05 : n % 5 === 0 ? .9 : 1) } };
 }
 const primeE = (n) => ({ cr: n % 10 === 0 ? 120 : n % 5 === 0 ? 60 : 25, lien: n % 10 === 0, p: PALIERS.filter((x) => x <= niveauE(n)).length - 1 });   // p : palier de sanctuaire dont on recoit les materiaux
 function gagneLien(s, e) { const L = allieE(s, e).filter((u) => (u.lien || 0) < LIEN_MAX).sort((a, b) => !!UNITES[a.id].bete - !!UNITES[b.id].bete || (a.lien || 0) - (b.lien || 0) || puissance(b) - puissance(a)); if (!L[0]) return null; L[0].lien = (L[0].lien || 0) + 1; return L[0]; }

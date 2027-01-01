@@ -60,6 +60,10 @@ const UNITES = {
   tatouroc: { n: 'Tatouroc', role: 'meute', bete: 1, ch: 3, h: 92, d: 1.1, formes: seul('tatouroc', 'Tatouroc', 'feu', [.54], 'Tatou de braise', 'volcan'), ult: 'Boulet ardent', rare: 1 },
   oursylve: { n: 'Oursylve', role: 'meute', bete: 1, ch: 3, h: 150, d: 1.1, formes: seul('oursylve', 'Oursylve', 'nature', [.54], 'Ours-clairière', 'bois'), ult: 'Grand réveil', rare: 1 },
   oubliette: { n: 'Oubliette', role: 'meute', bete: 1, ch: 3, h: 146, d: 1.1, formes: seul('oubliette', 'Oubliette', 'ombre', [.54], 'Voleuse de noms', 'astre'), ult: 'Trou de mémoire', rare: 1 },
+  croquemalle: { n: 'Croquemalle', role: 'meute', bete: 1, ch: 4, h: 108, d: 1.1, formes: seul('croquemalle', 'Croquemalle', 'nature', [.54], 'Malle oubliée', 'envers'), ult: 'Coup de couvercle', rare: 1 },
+  encrelune: { n: 'Encornette', role: 'meute', bete: 1, ch: 4, h: 150, d: 1.1, formes: seul('encrelune', 'Encornette', 'eau', [.54], 'Encrier renversé', 'envers'), ult: 'Grosse tache', rare: 1 },
+  remontoir: { n: 'Remontoir', role: 'meute', bete: 1, ch: 4, h: 140, d: 1.1, formes: seul('remontoir', 'Remontoir', 'foudre', [.54], 'Lièvre mécanique', 'envers'), ult: 'Dernière heure', rare: 1 },
+  miroitelle: { n: 'Miroitelle', role: 'souffle', bete: 1, ch: 4, h: 150, d: 1.1, formes: seul('miroitelle', 'Miroitelle', 'lumiere', [.54], 'Phalène de miroir', 'envers'), ult: 'Mille reflets', rare: 1 },
 };
 const HEROS = Object.keys(UNITES).filter((k) => !UNITES[k].bete), BETES = Object.keys(UNITES).filter((k) => UNITES[k].bete);
 // meca : bulle (percer un bouclier en nombre de coups), charge (briser en degats), marque (mettre en Garde les heros designes)
@@ -68,6 +72,8 @@ const BOSS = {
   ignaroc: { n: 'Ignaroc', t: 'seigneur du volcan', e: 'feu', h: 350, d: 2.1, hits: [1.12], charge: 'Éruption', meca: 'charge', force: 1.9 },
   asterion: { n: 'Astérion', t: 'roi des astres', e: 'lumiere', h: 330, d: 2.1, hits: [1.12], charge: 'Pluie d’étoiles', meca: 'marque', force: 2.4, phase2: { s: 'asterion_eclipse', n: 'Astérion', t: 'soleil noir', e: 'ombre', fx: 'cendre', at: 1.12, a: .5 } },
   karapas: { n: 'Karapas', t: 'la tortue-monde', e: 'nature', h: 330, d: 2.1, hits: [1.12], charge: 'Séisme', meca: 'sceaux', force: 2, phase2: { s: 'karapas_cauchemar', n: 'Karapas', t: 'au fond du cauchemar', e: 'ombre', fx: 'ombre', at: 1.12, a: .5, dire: 'Karapas ferme les yeux…', cri: 'Cauchemar !', voile: 1 } },
+  // vol : il prend un heros a chaque charge ; la briser le rend, Fureur pleine
+  sansvisage: { n: 'Sans-Visage', t: 'celui qu’on a oublié', e: 'ombre', h: 300, d: 2.1, hits: [1.12], charge: 'Grand oubli', meca: 'charge', vol: 1, force: 1.9, phase2: { s: 'sansvisage_retrouve', n: 'Sans-Visage', t: 'il commence à se souvenir', e: 'lumiere', fx: 'lumiere', at: 1.1, a: .5, dire: 'Aubelin lève sa lanterne…', cri: 'Ce visage !', voile: 1 } },
 };
 const betesDe = (s) => BETES.filter((b) => !UNITES[b].ch || s.gagnes[UNITES[b].ch * 100 - 96]);   // les creatures d'un chapitre s'invoquent une fois le precedent termine
 
@@ -80,7 +86,7 @@ const RELIQUES = {
   ...Object.fromEntries(Object.entries({ feu: 'de braise', eau: 'de houle', nature: 'de sève', foudre: 'd’orage', lumiere: 'd’aurore', ombre: 'de minuit' }).map(([e, n]) => ['sceau_' + e, { n: 'Sceau ' + n, r: 2, el: e, e: { at: 14, pv: 8 } }])),
   calice: { n: 'Calice de rosée', r: 2, e: { regen: 4, pv: 6 } }, dague: { n: 'Dague assoiffée', r: 2, e: { vol: 10, at: 6 } }, cape: { n: 'Cape d’épines', r: 2, e: { epine: 15, df: 10 } }, cor: { n: 'Cor de guerre', r: 2, e: { gfu: 22, at: 5 } },
   larme: { n: 'Larme de Dormelac', r: 3, d: 'vesna', e: { pv: 14, regen: 4, df: 10 } }, coeur: { n: 'Cœur d’Ignaroc', r: 3, d: 'ignaroc', e: { at: 18, boss: 12 } }, couronne: { n: 'Couronne d’Astérion', r: 3, d: 'asterion', e: { at: 12, fu0: 30, gfu: 15 } },
-  sablier: { n: 'Sablier de la Tour', r: 3, d: 'tour', e: { gfu: 30, pv: 10 } }, astre: { n: 'Astre du sommet', r: 3, d: 'tour', e: { pv: 12, at: 14, df: 12 } }, graine: { n: 'Graine-monde', r: 3, d: 'karapas', e: { pv: 18, df: 14, regen: 3 } },
+  sablier: { n: 'Sablier de la Tour', r: 3, d: 'tour', e: { gfu: 30, pv: 10 } }, astre: { n: 'Astre du sommet', r: 3, d: 'tour', e: { pv: 12, at: 14, df: 12 } }, graine: { n: 'Graine-monde', r: 3, d: 'karapas', e: { pv: 18, df: 14, regen: 3 } }, nom: { n: 'Nom retrouvé', r: 3, d: 'sansvisage', e: { at: 14, pv: 12, gfu: 18 } },
 };
 function effetsRel(u, e) { const R_ = RELIQUES[u.rel]; if (!R_ || !u.rl || (R_.el && R_.el !== e)) return null; const o = {}; for (const q in R_.e) o[q] = R_.e[q] * REL_K(u.rl); return o; }
 const texteRel = (id, n = 1) => Object.entries(RELIQUES[id].e).map(([q, v]) => REL_T[q](Math.round(v * REL_K(n)))).join(', ') + (RELIQUES[id].el ? ` (héros ${ELEM[RELIQUES[id].el]} seulement)` : '');
@@ -156,17 +162,24 @@ const DOS = [
   { n: 'Sous la carapace', bg: 'coeur', v: [['oursylve', 'oubliette', 'tatouroc'], ['oubliette', 'grondelave', 'oubliette'], ['*tatouroc', '*oubliette']] },
   { n: 'Le cœur de Karapas', bg: 'coeur', v: [['oubliette', 'oursylve', 'oubliette'], ['coquelune', 'oubliette', 'tatouroc', 'oubliette'], ['karapas']] },
 ];
+const ENVERS = [   // '@' : le reflet de ton heros le plus fort
+  { n: 'La porte retournée', bg: 'envers', v: [['croquemalle', 'oubliette'], ['remontoir', 'croquemalle', 'remontoir'], ['*croquemalle', 'remontoir']] },
+  { n: 'Le grenier sans fond', bg: 'envers', v: [['croquemalle', 'encrelune', 'croquemalle'], ['remontoir', 'encrelune', 'remontoir'], ['*encrelune', 'croquemalle', 'croquemalle']] },
+  { n: 'L’heure arrêtée', bg: 'envers', v: [['remontoir', 'encrelune', 'remontoir'], ['croquemalle', 'miroitelle', 'remontoir'], ['*remontoir', 'miroitelle']] },
+  { n: 'Le couloir des miroirs', bg: 'abime', v: [['encrelune', 'miroitelle', 'croquemalle'], ['*miroitelle', 'remontoir', 'remontoir'], ['miroitelle', '@', 'miroitelle']] },
+  { n: 'Celui qu’on a oublié', bg: 'abime', v: [['oubliette', 'miroitelle', 'encrelune'], ['croquemalle', 'remontoir', 'miroitelle', 'oubliette'], ['sansvisage']] },
+];
 // q = numero du combat : chapitre * 100 + difficulte * 5 + rang
-const CHAPITRES = [{ n: 'Les lacs', c: LACS, niv: [[1, 3, 5, 7, 10], [13, 16, 19, 23, 27], [31, 35, 40, 45, 50], [56, 62, 69, 77, 86]] }, { n: 'Le volcan', c: VOLCAN, niv: [[12, 15, 18, 21, 25], [29, 32, 36, 40, 44], [51, 55, 59, 62, 65], [74, 80, 86, 92, 98]], clef: 4 }, { n: 'Le ciel brisé', c: CIEL, niv: [[27, 30, 33, 37, 42], [46, 49, 52, 55, 58], [65, 68, 71, 75, 78], [87, 90, 93, 96, 100]], clef: 104 }, { n: 'Karapas', c: DOS, niv: [[45, 48, 51, 55, 60], [64, 67, 70, 74, 79], [83, 86, 88, 91, 95], [97, 99, 101, 103, 106]], clef: 204 }];
+const CHAPITRES = [{ n: 'Les lacs', c: LACS, niv: [[1, 3, 5, 7, 10], [13, 16, 19, 23, 27], [31, 35, 40, 45, 50], [56, 62, 69, 77, 86]] }, { n: 'Le volcan', c: VOLCAN, niv: [[12, 15, 18, 21, 25], [29, 32, 36, 40, 44], [51, 55, 59, 62, 65], [74, 80, 86, 92, 98]], clef: 4 }, { n: 'Le ciel brisé', c: CIEL, niv: [[27, 30, 33, 37, 42], [46, 49, 52, 55, 58], [65, 68, 71, 75, 78], [87, 90, 93, 96, 100]], clef: 104 }, { n: 'Karapas', c: DOS, niv: [[45, 48, 51, 55, 60], [64, 67, 70, 74, 79], [83, 86, 88, 91, 95], [97, 99, 101, 103, 106]], clef: 204 }, { n: 'L’Envers', c: ENVERS, niv: [[60, 63, 66, 70, 75], [79, 82, 85, 88, 92], [95, 97, 99, 101, 104], [106, 108, 110, 112, 116]], clef: 304 }];
 const niveau = (q) => { const ch = CHAPITRES[q / 100 | 0], k = q % 100, di = k / 5 | 0, i = k % 5; return { ch: q / 100 | 0, di, i, c: ch.c[i], niv: ch.niv[di][i] }; };
 const rangDuNiveau = (n) => n <= 60 ? Math.min(6, Math.floor((n - 1) / 10) + 1) : n <= 80 ? 7 : 8;
-const EN = { goutille: ['eau', 1, .95, .9], ronceline: ['nature', 1.15, .95, 1.1], voltigerbe: ['foudre', .85, 1.1, .75], vesna: ['eau', 9, 1.25, 1.1], fumerolle: ['feu', 1.2, .92, 1.3], obsidard: ['ombre', .95, 1.1, 1.1], luisarde: ['lumiere', .85, 1.15, .8], grondelave: ['feu', 1.7, 1.12, 1.2], ignaroc: ['feu', 8, 1.25, 1.15], astrenard: ['lumiere', .9, 1.2, .8], cervastral: ['nature', 1.45, 1, 1.2], hibouscur: ['ombre', 1, 1.15, 1], meduline: ['foudre', .9, 1.12, .9], asterion: ['lumiere', 9, 1.32, 1.15], coquelune: ['eau', 1.25, .95, 1.4], tatouroc: ['feu', 1.1, 1.1, 1.3], oursylve: ['nature', 1.8, 1.15, 1.1], oubliette: ['ombre', .95, 1.25, .8], karapas: ['nature', 12, 1.6, 1.25] };
+const EN = { goutille: ['eau', 1, .95, .9], ronceline: ['nature', 1.15, .95, 1.1], voltigerbe: ['foudre', .85, 1.1, .75], vesna: ['eau', 9, 1.25, 1.1], fumerolle: ['feu', 1.2, .92, 1.3], obsidard: ['ombre', .95, 1.1, 1.1], luisarde: ['lumiere', .85, 1.15, .8], grondelave: ['feu', 1.7, 1.12, 1.2], ignaroc: ['feu', 8, 1.25, 1.15], astrenard: ['lumiere', .9, 1.2, .8], cervastral: ['nature', 1.45, 1, 1.2], hibouscur: ['ombre', 1, 1.15, 1], meduline: ['foudre', .9, 1.12, .9], asterion: ['lumiere', 9, 1.32, 1.15], coquelune: ['eau', 1.25, .95, 1.4], tatouroc: ['feu', 1.1, 1.1, 1.3], oursylve: ['nature', 1.8, 1.15, 1.1], oubliette: ['ombre', .95, 1.25, .8], karapas: ['nature', 12, 1.6, 1.25], croquemalle: ['nature', 1.4, 1.1, 1.35], encrelune: ['eau', 1.05, 1.1, 1], remontoir: ['foudre', .9, 1.25, .85], miroitelle: ['lumiere', .9, 1, .8], sansvisage: ['ombre', 12, 1.5, 1.2] };
 // seuil : part des PV a retirer pour briser une charge ; coups : coups par heros vivant pour percer une bulle ; bonus : degats subis une fois etourdi ; souffle : degats d'un meteore sur les voisins ; renvoi : part des PV perdue par etoile renvoyee
 const CHARGE = { seuil: .07, coups: 1.3, bonus: 1.5, souffle: .3, renvoi: .025 };
-const seuilDe = (m, vifs) => m.meca === 'bulle' ? Math.ceil(vifs * CHARGE.coups) : (m.ref || m.max) * CHARGE.seuil;
+const seuilDe = (m, vifs) => m.meca === 'bulle' ? Math.ceil(vifs * CHARGE.coups) : (m.ref || m.max) * (m.vol ? .038 : CHARGE.seuil);
 function ennemi(code, niv, regle = {}) {
   const geant = code[0] === '*', id = geant ? code.slice(1) : code, [e, a, b, c] = EN[id], [pv, at, df] = RANG[rangDuNiveau(niv)], k = 1 + .06 * (niv - 1), fo = (regle.force || 1) * forceNiv(niv);
-  return { id, e, niv, geant, boss: !!BOSS[id], charge0: BOSS[id]?.charge, meca: BOSS[id]?.meca, force: BOSS[id]?.force, phase2: BOSS[id]?.phase2, n: BOSS[id]?.n || UNITES[id].n, pv: Math.round(pv * a * k * fo * 1.05 * (geant ? 4 : 1)), at: Math.round(at * b * k * fo * .92 * (geant ? 1.35 : 1) * (regle.colere ? 1.2 : 1)), df: Math.round(df * c * k * (regle.dur ? 1.6 : 1)), h: (BOSS[id] || UNITES[id]).h, d: (BOSS[id] || UNITES[id]).d, hits: BOSS[id]?.hits || UNITES[id].formes[0].hits };
+  return { id, e, niv, geant, boss: !!BOSS[id], charge0: BOSS[id]?.charge, meca: BOSS[id]?.meca, vol: BOSS[id]?.vol, force: BOSS[id]?.force, phase2: BOSS[id]?.phase2, n: BOSS[id]?.n || UNITES[id].n, pv: Math.round(pv * a * k * fo * 1.05 * (geant ? 4 : 1)), at: Math.round(at * b * k * fo * .92 * (geant ? 1.35 : 1) * (regle.colere ? 1.2 : 1)), df: Math.round(df * c * k * (regle.dur ? 1.6 : 1)), h: (BOSS[id] || UNITES[id]).h, d: (BOSS[id] || UNITES[id]).d, hits: BOSS[id]?.hits || UNITES[id].formes[0].hits };
 }
 const degats = (a, d, k = 1) => a.at * a.at / (a.at + d.df) * avantage(a.e, d.e) ** (REGLE.lune ? 2 : 1) * k * 1.15;
 const ULT = 2.1;
