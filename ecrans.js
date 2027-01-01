@@ -29,8 +29,8 @@ async function lanceNiveau(q) {
     finEcran(ok, ok ? t : 'Renforce ton équipe et reviens.', g_, { rel, objets, mats: mg ? [mg] : [], etL, rejoue: () => lanceNiveau(q), nSuivant: saut ? 'Chapitre suivant' : 'Combat suivant', suivant: ok && (saut || q % 100 < 19) ? () => { const n = saut || q + 1; etat.chap = n / 100 | 0; etat.diff = (n % 100) / 5 | 0; lanceNiveau(n); } : null });
   } });
 }
-function gains(ok, niv, { cr = 0, xpK = 1, esK = 1, orK = 1, ec = 0 } = {}) {   // experience, essences et cristaux apres un combat
-  const L = [], xp = Math.round(xpCombat(niv) * (ok ? 1 : .35) * xpK), es = Math.round(essCombat(niv) * (ok ? 1 : .25) * esK); for (const u of equipe()) { const a = u.niv, m = gagneXp(u, xp); if (m) compte('niv', m); L.push([u, a, m]); } const or = Math.round(orCombat(niv) * (ok ? 1 : .25) * orK); etat.or += or; etat.ec += ec; etat.cristaux += cr; etat.essence += es; sauve(); return { L, cr, es, or, ec };
+function gains(ok, niv, { cr = 0, xpK = 1, esK = 1, orK = 1, ec = 0, E = equipe() } = {}) {   // experience, essences et cristaux apres un combat
+  const L = [], xp = Math.round(xpCombat(niv) * (ok ? 1 : .35) * xpK), es = Math.round(essCombat(niv) * (ok ? 1 : .25) * esK); for (const u of E) { const a = u.niv, m = gagneXp(u, xp); if (m) compte('niv', m); L.push([u, a, m]); } const or = Math.round(orCombat(niv) * (ok ? 1 : .25) * orK); etat.or += or; etat.ec += ec; etat.cristaux += cr; etat.essence += es; sauve(); return { L, cr, es, or, ec };
 }
 function prime(dit, cristaux) { const N = HEROS.filter((x) => !unite(x)); if (N.length) { const id = N[R() * N.length | 0]; recoit(etat, id); sauve(); return `${dit} ${UNITES[id].n} rejoint ta collection !`; } etat.cristaux += cristaux; sauve(); return `${dit} Prime : +${cristaux} cristaux !`; }
 function recoitNerine() { if (!unite('nerine')) { recoit(etat, 'nerine'); sauve(); } }
@@ -142,7 +142,7 @@ let vuM = null; function proposeMaj() {
   const P = pop('Mise à jour prête'); P.append(E_('p', '', `La version ${v} est téléchargée. Ta partie est gardée.`)); boutonP(P, 'Relancer le jeu', relanceMaj, 'dore'); boutonP(P, 'Plus tard', fermePop);
 }
 // ce qui a change, montre une fois par version (v : a changer a chaque sortie)
-const NEUF = { v: '1.7', L: [['Chaque héros a ses sorts', 'Une Fureur unique à chacun, avec son rythme, de 2 à 5 tours. Tout est dans le nouvel onglet Sorts.', 'equipe'], ['Cinq équipes et un placement', 'L’avant frappe plus fort, l’arrière encaisse moins, et un tank couvre celui qui est derrière lui.', 'equipe'], ['Des combats à contrainte', 'Poison, embuscade, course contre la montre : aucune équipe ne gagne partout.', 'donjons'], ['Le Lien sert à quelque chose', 'Au Lien 3, 6 et 10, un sort du héros devient plus fort.', 'equipe']] };
+const NEUF = { v: '1.8', L: [['Nomme un capitaine', 'Chaque héros a sa règle, et elle vaut pour toute l’équipe.', 'equipe'], ['Les états se combinent', 'Feu et eau explosent, eau et foudre paralysent : huit combinaisons, à déclencher à deux.', 'equipe'], ['Six tours, une par élément', 'Seuls tes alliés de cet élément y entrent. Tous les dix étages, l’un d’eux gagne un Lien.', 'tour'], ['Équipes toutes faites corrigées', '« Deux soins » trichait : elle emportait trop de dégâts. Chaque modèle a maintenant son vrai rôle.', 'equipe']] };
 function ditNeuf() {
   if (etat.neuf === NEUF.v || ecran !== 'accueil' || !$('pop').hidden || !$('campP').hidden || !$('conflit').hidden || !$('dialogue').hidden || !$('reglages').hidden) return; const connu = Object.keys(etat.gagnes || {}).length > 0; etat.neuf = NEUF.v; sauve(); if (!connu) return;
   const P = pop('Quoi de neuf, version ' + NEUF.v); for (const [a, b, ou] of NEUF.L) { if (ou === 'appli' && !window.Appli) continue; const d = E_('div', 'benL'); d.append(E_('b', '', a), E_('small', '', b)); P.append(d); } boutonP(P, 'Jouer', fermePop, 'dore');

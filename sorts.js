@@ -22,8 +22,8 @@ const SORTS = {
 };
 function sortsDe(u) {   // ce que la fiche affiche : trois sorts et le prochain palier de chacun
   const S = SORTS[u.id], U = UNITES[u.id], f = formeDe(u), e = ETATS[f.e], n = f.hits.length, sg = signatureDe(u), L = lienP(u), t = `${n} coup${n > 1 ? 's' : ''}`;
-  if (!S) return [{ k: 'a', n: 'Attaque', s: t, t: 'Frappe un ennemi.' }, { k: 'f', n: U.ult, s: `Fureur, ${toursFu(u.id)} tours`, t: `Frappe tous les ennemis et laisse ${e.n} : ${e.t}.` }, { k: 'c', n: sg.n, s: 'Capacité', t: sg.t + '.' }];
-  return [{ k: 'a', n: S.a[0], s: `${t}${L >= 1 ? ', +12 %' : ''}`, t: S.a[1], p: 0 }, { k: 'f', n: U.ult, s: `Fureur, ${toursFu(u.id)} tours`, t: S.f(forceFu(u)), e: `Laisse aussi ${e.n} : ${e.t}.`, p: 2 }, { k: 'c', n: sg.n, s: 'Capacité', t: sg.t + '.', p: 1 }];
+  if (!S) return [{ k: 'a', n: 'Attaque', s: t, t: 'Frappe un ennemi.' }, { k: 'f', n: U.ult, s: `Fureur, ${toursFu(u.id)} tours`, t: `Frappe tous les ennemis et laisse ${e.n} : ${e.t}.` }, { k: 'c', n: sg.n, s: 'Capacité', t: sg.t[0].toUpperCase() + sg.t.slice(1) + '.' }];
+  return [{ k: 'a', n: S.a[0], s: `${t}${L >= 1 ? ', +12 %' : ''}`, t: S.a[1], p: 0 }, { k: 'f', n: U.ult, s: `Fureur, ${toursFu(u.id)} tours`, t: S.f(forceFu(u)), e: `Laisse aussi ${e.n} : ${e.t}.`, p: 2 }, { k: 'c', n: sg.n, s: 'Capacité', t: sg.t[0].toUpperCase() + sg.t.slice(1) + '.', p: 1 }];
 }
 const LIEN_T = ['son attaque frappe 12 % plus fort', 'sa capacité grandit d’un cran', 'l’effet de sa Fureur est renforcé de 30 %'];
 const resumeDe = (id) => SORTS[id]?.r || TYPES[typeDe(id)].t;

@@ -147,4 +147,4 @@ function creeExp(p, R_ = Math.random) {
   E.push([{ t: 'gardien', v: [[un(ROIS.slice(0, p < 1 ? 1 : p < 2 ? 2 : p < 4 ? 3 : 4))]] }]); return { p, niv, i: 0, bg, E, ben: [], pv: {}, choix: null, gain: { or: 0, obj: 0 } };
 }
 const forceExp = (i) => 1.2 + i * .18;
-if (typeof module !== 'undefined') module.exports = { defiEtage, defiHist, chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };
+if (typeof module !== 'undefined') module.exports = { PETITS, GROS, defiEtage, defiHist, chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };
