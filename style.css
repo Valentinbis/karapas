@@ -282,3 +282,5 @@ button.cadre.dore,#bAuto[aria-pressed=true]{border-image:url(f_or.webp) 18 fill/
 .elsT .elS{aspect-ratio:auto;max-height:none}.elsT .elS img{width:28px}
 #syn .syn.cb{display:flex;flex-direction:row;gap:11px;align-items:center;text-align:left;flex-wrap:nowrap}#syn .syn.cb>span{flex:1;min-width:0;padding:0;background:none;box-shadow:none}#syn .syn.cb>.cbP{flex:none;display:flex;gap:3px}#syn .syn.cb b,#syn .syn.cb small{display:block}.carte.combo::before{top:-13px}
 @media(max-height:690px){.elsT{margin-bottom:9px}.elsT .elS{padding:4px 0 3px}#tour .etageNow{padding:5px 10px;margin-bottom:7px}#tour .rangE{margin-bottom:6px}#tour .prime{margin:5px 0}}
+
+#voeu{width:calc(100% - 8px);margin:8px 4px}#voeu canvas,.voeuG canvas{image-rendering:pixelated;flex:none;box-shadow:0 0 0 2px #1a0c12}.voeuG{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:4px}.voeuG button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;min-width:0}.voeuG b{font:400 15px/1.1 Titre,Texte,sans-serif}.voeuG small{display:flex;align-items:center;gap:3px;font-size:12px}.voeuG small .icm{--t:16px}.voeuG .on{outline:3px solid #ffc42c}

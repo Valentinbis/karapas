@@ -1,7 +1,7 @@
 // Karapas : placement, equipes enregistrees et combats a contrainte. Les regles seulement, aucun affichage.
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'), require('./progres.js'));
 
-const CAPK = { tizon: 1.4, nerine: 30, eclisse: 12, broussart: .75, morfil: 18, aubelin: .15, escarbille: .08, escMax: .8, melisse: 1.5, melBou: .25, raifort: 1.5, oriflamme: 1.5 };   // les chiffres des capitaines, voir alliance.js
+const CAPK = { tizon: 1.4, nerine: 30, eclisse: 12, broussart: .75, morfil: 18, aubelin: .15, escarbille: .08, escMax: .8, melisse: 1.5, melBou: .25, raifort: 1.5, oriflamme: 1.5, ressac: 2, dionee: .12, bobine: 20, vermeil: .8, calcine: .75 };   // les chiffres des capitaines, voir alliance.js
 
 // ---------------------------------------------------------------- le placement : six places. 0 1 2 devant, 3 4 5 derriere ; la place 3 est derriere la place 0
 const SOIN = { coup: .5, ult: .12, mel: .015, aub: .18 };   // soin d'une attaque (x attaque) et d'une Fureur (part des PV)
@@ -12,8 +12,8 @@ const AV_K = 1.10, AR_K = .80, COUV_K = .70, ZONE_L = .66;   // force de l'avant
 const devant = (h) => h.plc < 3, voie = (h) => h.plc % 3, placee = (h) => h.plc !== undefined;
 const expose = (h, L) => !placee(h) || devant(h) || !L.some(devant);   // si plus personne n'est devant, l'arriere devient l'avant
 const couvreur = (h, L) => expose(h, L) ? null : L.find((x) => devant(x) && voie(x) === voie(h) && estTank(x)) || L.find((x) => x.capt && x !== h && (x.cle || x.id) === 'broussart') || null;
-const prisK = (h, L) => (h.capt && (h.cle || h.id) === 'broussart' ? CAPK.broussart : 1) * (expose(h, L) ? 1 : couvreur(h, L) ? AR_K * COUV_K : REGLE.embusc ? 1.6 : AR_K), infligeK = (h) => placee(h) && devant(h) ? AV_K : 1;
-function ligneMage(L) { if (!L.length || !L.every(placee)) return L; const a = L.filter((h) => expose(h, L)), b = L.filter((h) => !expose(h, L)); if (REGLE.embusc && b.length) return b; return b.length > a.length ? b : a; }   // un mage frappe la ligne la plus remplie
+const prisK = (h, L) => (h.rug ? .5 : 1) * ((h.cle || h.id) === 'vermeil' && h.u && h.pv < h.max / 2 ? 1 - .2 * sigU(h.u) : 1) * (L.some((x) => x.capt && (x.cle || x.id) === 'vermeil' && x.pv > x.max / 2) ? CAPK.vermeil : 1) * (placee(h) && devant(h) && L.some((x) => x.capt && (x.cle || x.id) === 'calcine') ? CAPK.calcine : 1) * (h.capt && (h.cle || h.id) === 'broussart' ? CAPK.broussart : 1) * (expose(h, L) ? 1 : couvreur(h, L) ? AR_K * COUV_K : REGLE.embusc ? 1.6 : AR_K), infligeK = (h) => (placee(h) && devant(h) ? AV_K : 1) * (1 + (h.but || 0));   // rug : Vermeil a rugi, tous le visent ; but : le butin de Ressac
+function ligneMage(L) { { const P = L.find((h) => h.rug); if (P) return [P]; } if (!L.length || !L.every(placee)) return L; const a = L.filter((h) => expose(h, L)), b = L.filter((h) => !expose(h, L)); if (REGLE.embusc && b.length) return b; return b.length > a.length ? b : a; }   // un mage frappe la ligne la plus remplie
 function placeAuto(E) {   // [unite, null...] : les tanks et les bagarreurs devant, le soigneur derriere un tank
   const P = Array(6).fill(null), ty = (u) => typeDe(u.id), rang = { tank: 0, degats: 1, brute: 2, assassin: 3, soutien: 4, mage: 5, soin: 6 }, T = [...E].sort((a, b) => rang[ty(a)] - rang[ty(b)]), nA = Math.min(3, Math.max(1, E.length - 3, Math.min(3, T.filter((u) => rang[ty(u)] < 4).length))), A = T.slice(0, nA), B = T.slice(nA);
   A.forEach((u, i) => { P[[1, 0, 2][i]] = u; }); const V = [1, 0, 2].sort((a, b) => (P[b] && ty(P[b]) === 'tank') - (P[a] && ty(P[a]) === 'tank')); B.sort((a, b) => rang[ty(b)] - rang[ty(a)]).forEach((u, i) => { P[3 + V[i]] = u; }); return P;

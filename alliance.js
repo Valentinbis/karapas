@@ -31,6 +31,12 @@ const CAPITAINES = {
   vespere: ['Double malice', 'Les combinaisons d’états font deux fois plus d’effet, sans limite par tour.'],
   raifort: ['Un seul coup', 'Les Fureurs de 4 et 5 tours frappent 50 % plus fort.'],
   oriflamme: ['En avant !', 'La ligne avant frappe 50 % plus fort, au lieu de 10 %.'],
+  calcine: ['Mur de braises', 'La ligne avant prend 25 % de dégâts en moins, et les ennemis qui la frappent prennent feu.'],
+  ressac: ['À l’abordage', 'Au premier tour de chaque vague, toute l’équipe frappe deux fois plus fort.'],
+  dionee: ['La chaîne alimentaire', 'Toute l’équipe récupère en PV 12 % des dégâts qu’elle inflige.'],
+  bobine: ['Batterie pleine', 'Après sa Fureur, chaque allié garde 20 de Fureur.'],
+  vermeil: ['L’ombre du lion', 'Tant que Vermeil a plus de la moitié de ses PV, toute l’équipe prend 20 % de dégâts en moins.'],
+  corbin: ['Contagion', 'Chaque état posé par l’équipe dure un tour de plus et passe aussi à un second ennemi.'],
 };
 const CAP_BETE = ['L’instinct', 'Les créatures de l’équipe ont 20 % d’attaque et de PV en plus.'];
 const regleCap = (id) => CAPITAINES[id] || CAP_BETE;

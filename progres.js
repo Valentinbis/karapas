@@ -11,7 +11,7 @@ const GENRE_K = { tank: { pv: 1.25, at: .85, df: 1.3 }, assassin: { pv: .9, at: 
 const MENACE = .82, ZONE_M = .42;   // part des coups que le tank attire ; force d'un mage sur chaque heros
 const genreE = (m) => m.genre || GENRE[m.id] || 'brute', estTank = (h) => typeDe(h.cle || h.id) === 'tank';
 function viseQui(m, L, r = Math.random) {   // qui un ennemi va frapper, parmi les heros debout
-  if (!L.length) return null; const F = L.filter((h) => expose(h, L)), T = F.filter(estTank), un = (X) => X[r() * X.length | 0], g_ = REGLE.embusc ? 'assassin' : genreE(m);
+  if (!L.length) return null; { const P = L.find((h) => h.rug); if (P) return P; } const F = L.filter((h) => expose(h, L)), T = F.filter(estTank), un = (X) => X[r() * X.length | 0], g_ = REGLE.embusc ? 'assassin' : genreE(m);
   if (g_ === 'assassin' && !REGLE.embusc) { const B = L.find((h) => h.capt && (h.cle || h.id) === 'broussart'); if (B) return B; }
   if (g_ === 'assassin') { const A = L.filter((h) => !estTank(h)), N = A.filter((h) => !couvreur(h, L)), D_ = N.filter((h) => !expose(h, L)), S = D_.length ? D_ : N, so = S.filter((h) => typeDe(h.cle || h.id) === 'soin'); if (so.length && r() < .6) return un(so); return (S.length ? S : T.length ? T : L).slice().sort((a, b) => a.pv - b.pv)[0]; }
   return T.length && r() < MENACE ? un(T) : r() < .85 ? un(F) : un(L);

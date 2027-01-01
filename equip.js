@@ -78,6 +78,9 @@ const SIGNATURES = {
   escarbille: { n: 'Pluie d’étincelles', t: (k) => `les étincelles de l’équipe frappent ${pc(15 * k)} % plus fort` }, gresil: { n: 'Cœur de glace', t: (k) => `${pc(18 * k)} % de chance de geler celui qui le frappe` },
   melisse: { n: 'Le rucher', t: (k) => `l’équipe récupère ${pc(2 * k * 10) / 10} % de PV à chaque tour`.replace('.', ',') }, vespere: { n: 'Mauvais œil', t: (k) => `ses attaques ont ${pc(35 * k)} % de chance de laisser un état au hasard` },
   raifort: { n: 'Deuxième éclair', t: (k) => `ses attaques ont ${pc(30 * k)} % de chance de frapper une seconde fois` }, oriflamme: { n: 'Drapeau levé', t: (k) => `+${pc(6 * k)} % de dégâts pour toute l’équipe tant qu’elle est debout` },
+  calcine: { n: 'Porte brûlante', t: (k) => `ceux qui la frappent ont ${pc(30 * k)} % de chance de prendre feu` }, ressac: { n: 'Part de butin', t: (k) => `chaque ennemi vaincu lui donne ${pc(7 * k)} % de dégâts pour tout le combat, huit fois au plus` },
+  dionee: { n: 'Digestion', t: (k) => `ses attaques lui rendent ${pc(25 * k)} % de leurs dégâts en PV` }, bobine: { n: 'Courant continu', t: (k) => `l’allié que soigne son attaque gagne ${pc(6 * k)} de Fureur` },
+  vermeil: { n: 'Cœur de lion', t: (k) => `sous la moitié de ses PV, il prend ${pc(20 * k)} % de dégâts en moins` }, corbin: { n: 'Autopsie', t: (k) => `chaque ennemi vaincu rend ${pc(25 * k) / 10} % de PV à toute l’équipe`.replace('.', ',') },
 };
 const signatureDe = (u) => SIGNATURES[u.id] ? { n: SIGNATURES[u.id].n, t: SIGNATURES[u.id].t(sigU(u)) } : { n: 'Instinct', t: `ses attaques ont ${pc(20 * sigK(u.s))} % de chance de laisser ${ETATS[formeDe(u).e].n}` };
 
