@@ -74,7 +74,7 @@ const sigK = (s) => s >= 7 ? 2 : s >= 4 ? 1.5 : 1, pc = (v) => Math.round(v);
 const SIGNATURES = {
   tizon: { n: 'Brasier vivant', t: (k) => `+${pc(20 * k)} % de dégâts contre un ennemi qui porte un état` }, nerine: { n: 'À l’abordage', t: (k) => `chaque nouvelle vague donne ${pc(12 * k)} de Fureur à l’équipe` },
   eclisse: { n: 'Ricochet', t: (k) => `ses attaques rebondissent sur un second ennemi, ${pc(35 * k)} % des dégâts` }, broussart: { n: 'Écorce partagée', t: (k) => `toute l’équipe commence avec un bouclier de ${pc(9 * k)} % de ses PV` },
-  morfil: { n: 'Moisson', t: (k) => `+${pc(45 * k)} % de dégâts contre un ennemi sous 35 % de PV` }, aubelin: { n: 'Dernière lueur', t: (k) => `relève le premier héros qui tombe, avec ${pc(25 * k)} % de PV` },
+  morfil: { n: 'Sang-froid', t: (k) => `+${pc(45 * k)} % de dégâts contre un ennemi sous 35 % de PV` }, aubelin: { n: 'Dernière lueur', t: (k) => `relève le premier héros qui tombe, avec ${pc(25 * k)} % de PV` },
   escarbille: { n: 'Pluie d’étincelles', t: (k) => `les étincelles de l’équipe frappent ${pc(15 * k)} % plus fort` }, gresil: { n: 'Cœur de glace', t: (k) => `${pc(18 * k)} % de chance de geler celui qui le frappe` },
   melisse: { n: 'Le rucher', t: (k) => `l’équipe récupère ${pc(2 * k * 10) / 10} % de PV à chaque tour`.replace('.', ',') }, vespere: { n: 'Mauvais œil', t: (k) => `ses attaques ont ${pc(35 * k)} % de chance de laisser un état au hasard` },
   raifort: { n: 'Deuxième éclair', t: (k) => `ses attaques ont ${pc(30 * k)} % de chance de frapper une seconde fois` }, oriflamme: { n: 'Drapeau levé', t: (k) => `+${pc(6 * k)} % de dégâts pour toute l’équipe tant qu’elle est debout` },

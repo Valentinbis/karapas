@@ -4,9 +4,9 @@ const BAT = { feu: 'nature', nature: 'foudre', foudre: 'eau', eau: 'feu', lumier
 const avantage = (a, b) => BAT[a] === b ? 1.5 : BAT[b] === a && BAT[a] !== b ? .75 : 1;
 
 const ROLES = {
-  lame: { n: 'Dégâts', pv: 1, at: 1, df: 1, t: 'Frappe fort.' },
+  lame: { n: 'Dégâts', pv: 1, at: 1.35, df: 1, t: 'Frappe fort.' },
   rempart: { n: 'Tank', pv: 1.45, at: .72, df: 1.5, t: "Attire presque tous les coups. Sa Fureur protège toute l'équipe." },
-  souffle: { n: 'Soin', pv: .95, at: .66, df: 1, t: "Chaque attaque soigne le plus blessé. Sa Fureur soigne toute l'équipe." },
+  souffle: { n: 'Soin', pv: .95, at: .6, df: 1, t: "Chaque attaque soigne le plus blessé. Sa Fureur soigne toute l'équipe." },
   elan: { n: 'Soutien', pv: .86, at: .96, df: .86, t: "Chaque attaque remplit la Fureur des autres." },
   entrave: { n: 'Soutien', pv: 1.05, at: .86, df: 1.05, t: 'Sa Fureur empêche les ennemis de jouer un tour.' },
   forge: { n: 'Soutien', pv: 1, at: .92, df: 1, t: "Sa Fureur donne +30 % d'attaque à toute l'équipe pendant deux tours." },
@@ -59,7 +59,7 @@ const HEROS = Object.keys(UNITES).filter((k) => !UNITES[k].bete), BETES = Object
 // meca : bulle (percer un bouclier en nombre de coups), charge (briser en degats), marque (mettre en Garde les heros designes)
 const BOSS = {
   vesna: { n: 'Dormelac', t: 'gardienne des lacs', e: 'eau', h: 300, d: 2.1, hits: [1], charge: 'Raz-de-marée', meca: 'bulle', force: 1.3 },
-  ignaroc: { n: 'Ignaroc', t: 'seigneur du volcan', e: 'feu', h: 350, d: 2.1, hits: [1.12], charge: 'Éruption', meca: 'charge', force: 2.1 },
+  ignaroc: { n: 'Ignaroc', t: 'seigneur du volcan', e: 'feu', h: 350, d: 2.1, hits: [1.12], charge: 'Éruption', meca: 'charge', force: 1.9 },
   asterion: { n: 'Astérion', t: 'roi des astres', e: 'lumiere', h: 330, d: 2.1, hits: [1.12], charge: 'Pluie d’étoiles', meca: 'marque', force: 2.4, phase2: { s: 'asterion_eclipse', n: 'Astérion', t: 'soleil noir', e: 'ombre', fx: 'cendre', at: 1.12, a: .5 } },
   karapas: { n: 'Karapas', t: 'la tortue-monde', e: 'nature', h: 330, d: 2.1, hits: [1.12], charge: 'Séisme', meca: 'sceaux', force: 2, phase2: { s: 'karapas_cauchemar', n: 'Karapas', t: 'au fond du cauchemar', e: 'ombre', fx: 'ombre', at: 1.12, a: .5, dire: 'Karapas ferme les yeux…', cri: 'Cauchemar !', voile: 1 } },
 };
@@ -106,6 +106,9 @@ const SYNERGIES = [
   { id: 'tambours', n: 'Tambours du ciel', t: 'Éclisse et Raifort : +20 % d’attaque pour eux deux', duo: ['eclisse', 'raifort'], effet: (u) => ['eclisse', 'raifort'].includes(u.id) ? { at: .20 } : null },
   { id: 'aube', n: 'Lever du jour', t: 'Aubelin et Oriflamme : +12 % de PV et de défense pour toute l’équipe', duo: ['aubelin', 'oriflamme'], effet: () => ({ pv: .12, df: .12 }) },
   { id: 'trinite', n: 'Trinité', t: 'Un tank, un soin et un héros de dégâts : +8 % à toutes les stats', si: (E) => ['tank', 'soin', 'degats'].every((x) => E.some((u) => typeDe(u.id) === x)), effet: () => ({ pv: .08, at: .08, df: .08 }) },
+  { id: 'assaut', n: 'Assaut', t: '3 héros de dégâts : +20 % d’attaque et +10 % de PV pour toute l’équipe', si: (E) => E.filter((u) => ['degats', 'brute', 'assassin'].includes(typeDe(u.id)) && !UNITES[u.id].bete).length >= 3, effet: () => ({ at: .20, pv: .10 }) },
+  { id: 'bastion', n: 'Bastion', t: '2 tanks : +12 % de défense pour toute l’équipe', si: (E) => E.filter((u) => typeDe(u.id) === 'tank').length >= 2, effet: () => ({ df: .12 }) },
+  { id: 'choeur', n: 'Chœur de guerre', t: '3 soutiens : +12 % d’attaque pour tous, et le combat commence avec 40 % de Fureur', si: (E) => E.filter((u) => typeDe(u.id) === 'soutien').length >= 3, effet: () => ({ at: .12 }), fureur: 40 },
   { id: 'meute', n: 'Meute', t: '3 créatures ou plus : +25 % de PV et d’attaque pour elles', si: (E) => E.filter((u) => UNITES[u.id].bete).length >= 3, effet: (u) => UNITES[u.id].bete ? { pv: .25, at: .25 } : null },
   ...Object.keys(ELEM).map((e) => ({ id: 'r_' + e, n: 'Accord ' + ELEM[e], t: `2 alliés ${ELEM[e]} : +15 % d’attaque pour eux`, si: (E) => E.filter((u) => formeDe(u).e === e).length >= 2, effet: (u, x) => x === e ? { at: .15 } : null })),
 ];

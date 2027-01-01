@@ -2,7 +2,7 @@
 if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'));
 
 // ---------------------------------------------------------------- les roles, en clair
-const TYPES = { tank: { n: 'Tank', t: 'Attire les coups' }, soin: { n: 'Soin', t: 'Soigne l’équipe' }, degats: { n: 'Dégâts', t: 'Frappe fort' }, soutien: { n: 'Soutien', t: 'Renforce les autres' }, assassin: { n: 'Assassin', t: 'Saute sur le plus fragile, souvent le soigneur' }, mage: { n: 'Mage', t: 'Touche toute l’équipe' }, brute: { n: 'Bagarreur', t: 'Frappe le tank' } };
+const TYPES = { tank: { n: 'Tank', t: 'Attire les coups' }, soin: { n: 'Soin', t: 'Soigne l’équipe' }, degats: { n: 'Dégâts', t: 'Frappe fort' }, soutien: { n: 'Soutien', t: 'Renforce les autres' }, assassin: { n: 'Assassin', t: 'Vise l’arrière, souvent le soigneur, sauf derrière un tank' }, mage: { n: 'Mage', t: 'Touche toute une ligne' }, brute: { n: 'Bagarreur', t: 'Frappe le tank' } };
 const TYPE_R = { rempart: 'tank', souffle: 'soin', lame: 'degats', elan: 'soutien', entrave: 'soutien', forge: 'soutien' };
 // les creatures : ce qu'elles visent quand elles sont en face, et leur role quand elles sont avec nous
 const GENRE = { oursylve: 'tank', coquelune: 'tank', tatouroc: 'tank', grondelave: 'tank', fumerolle: 'tank', hibouscur: 'assassin', voltigerbe: 'assassin', oubliette: 'assassin', astrenard: 'assassin', luisarde: 'mage', meduline: 'mage' };
@@ -11,9 +11,9 @@ const GENRE_K = { tank: { pv: 1.25, at: .85, df: 1.3 }, assassin: { pv: .9, at: 
 const MENACE = .82, ZONE_M = .42;   // part des coups que le tank attire ; force d'un mage sur chaque heros
 const genreE = (m) => m.genre || GENRE[m.id] || 'brute', estTank = (h) => typeDe(h.cle || h.id) === 'tank';
 function viseQui(m, L, r = Math.random) {   // qui un ennemi va frapper, parmi les heros debout
-  if (!L.length) return null; const T = L.filter(estTank), un = (X) => X[r() * X.length | 0], g_ = genreE(m);
-  if (g_ === 'assassin') { const S = L.filter((h) => !estTank(h)), so = S.filter((h) => typeDe(h.cle || h.id) === 'soin'); if (so.length && r() < .6) return un(so); return (S.length ? S : L).slice().sort((a, b) => a.pv - b.pv)[0]; }
-  return T.length && r() < MENACE ? un(T) : un(L);
+  if (!L.length) return null; const F = L.filter((h) => expose(h, L)), T = F.filter(estTank), un = (X) => X[r() * X.length | 0], g_ = REGLE.embusc ? 'assassin' : genreE(m);
+  if (g_ === 'assassin') { const A = L.filter((h) => !estTank(h)), N = A.filter((h) => !couvreur(h, L)), D_ = N.filter((h) => !expose(h, L)), S = D_.length ? D_ : N, so = S.filter((h) => typeDe(h.cle || h.id) === 'soin'); if (so.length && r() < .6) return un(so); return (S.length ? S : T.length ? T : L).slice().sort((a, b) => a.pv - b.pv)[0]; }
+  return T.length && r() < MENACE ? un(T) : r() < .85 ? un(F) : un(L);
 }
 
 // ---------------------------------------------------------------- les materiaux d'evolution : trois tailles par element
@@ -48,7 +48,7 @@ const EVEIL = [
   { s: 7, so: 160, m: [0, 0, 8], n: 'Cœur éveillé', t: '+10 % de PV, d’attaque et de défense, et 40 de Fureur au départ.' },
   { s: 8, so: 260, m: [0, 0, 14], n: 'Souvenir entier', t: 'Après une Fureur éveillée, il garde 60 de Fureur.' },
 ], ULT_E = 2.25;
-const evDe = (u) => u?.ev || 0, sigU = (u) => sigK(u.s) + (evDe(u) >= 3 ? .5 : 0), fuMax = (u) => evDe(u) >= 1 ? 200 : 100;
+const evDe = (u) => u?.ev || 0, sigU = (u) => sigK(u.s) + (evDe(u) >= 3 ? .5 : 0) + ((u?.lien || 0) >= 6 ? .25 : 0), fuMax = (u) => evDe(u) >= 1 ? 200 : 100;
 function manqueEveil(s, u) { const r = EVEIL[evDe(u)]; if (!r || UNITES[u.id].bete) return ['fin']; const M = matsDe(s)[formeDe(u).e], L = []; if (u.s < r.s) L.push('s'); if (s.souv < r.so) L.push('so'); if (r.m.some((n, k) => M[k] < n)) L.push('mat'); return L; }
 function eveille(s, u) { if (manqueEveil(s, u).length) return false; const r = EVEIL[evDe(u)], M = s.mat[formeDe(u).e]; s.souv -= r.so; r.m.forEach((n, k) => { M[k] -= n; }); u.ev = evDe(u) + 1; return true; }
 const SOUV_DOUBLE = 15, souvPuits = (p) => 2 + p, PUITS_V = [['oubliette', 'hibouscur'], ['*oubliette', 'oubliette']];

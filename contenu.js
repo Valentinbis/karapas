@@ -1,5 +1,5 @@
 // Karapas : l'histoire, la Tour, les donjons, les quetes, les succes et le camp. Aucun affichage ici.
-if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'), require('./progres.js'));
+if (typeof module !== 'undefined') Object.assign(globalThis, require('./donnees.js'), require('./equip.js'), require('./progres.js'), require('./tactique.js'), require('./sorts.js'));
 
 // ---------------------------------------------------------------- l'histoire : [qui, ce qu'il dit], avant et apres un combat
 const HISTOIRE = {
@@ -35,7 +35,7 @@ const REGLES = [
   { n: 'Peau de pierre', t: 'la défense des ennemis augmente de 60 %', f: { dur: 1 } },
 ];
 const niveauEtage = (e) => Math.round(e <= 100 ? 2 + e * .98 : 100 + (e - 100) * 1.5);
-const forceEtage = (e) => 1 + Math.min(e, 100) * .010 + .5 * (Math.min(e, 100) / 100) ** 2 + Math.max(0, e - 100) * .02;   // les ennemis de la Tour depassent peu a peu leur niveau
+const forceEtage = (e) => 1 + Math.min(e, 100) * .012 + .6 * (Math.min(e, 100) / 100) ** 2 + Math.max(0, e - 100) * .02;   // les ennemis de la Tour depassent peu a peu leur niveau
 const regleEtage = (e) => REGLES[Math.floor((e - 1) / 10) % REGLES.length];
 const PETITS = ['goutille', 'ronceline', 'voltigerbe', 'fumerolle', 'obsidard', 'luisarde', 'astrenard', 'meduline', 'hibouscur', 'coquelune', 'tatouroc', 'oubliette'], GROS = ['grondelave', 'cervastral', 'oursylve'], ROIS = ['vesna', 'ignaroc', 'asterion', 'karapas'];
 function etage(e) {
@@ -43,6 +43,8 @@ function etage(e) {
   v.push(bande(e < 4 ? 2 : 3)); if (e % 10 === 0) v.push([ROIS[e % 100 === 0 ? 3 : (e / 10 - 1) % 4]]); else if (e % 5 === 0) v.push(['*' + un(e > 15 ? [...dispo, ...GROS] : dispo), un(dispo)]); else v.push(bande(e < 8 ? 2 : e % 3 ? 3 : 4));
   const fonds = e % 10 === 0 ? { vesna: 'lacs', ignaroc: 'caldeira', asterion: 'temple', karapas: 'coeur' }[v[1][0]] : ['bois', 'lacs', 'volcan', 'astre', 'temple', 'dos'][Math.floor((e - 1) / 10) % 6]; return { e, niv: n, v, bg: fonds, regle: regleEtage(e), f: { ...regleEtage(e).f, force: forceEtage(e) * (v[1][0] === 'karapas' ? .83 : 1) } };
 }
+function defiEtage(e) { if (e < 12 || ![3, 6, 8].includes(e % 10)) return null; const r = regleEtage(e).f, L = DEFI_K.filter((k) => !(r.soin && (k === 'poison' || k === 'sterile')) && !(r.dur && k === 'carapace') && !(r.colere && k === 'course')); return L[(e * 7 + (e / 10 | 0) * 3) % L.length]; }
+const defiHist = (q) => { const { ch, di, i } = niveau(q); return di >= 1 && i >= 1 && i <= 3 ? DEFI_K[(ch * 3 + i * 2 + di) % DEFI_K.length] : null; };   // en Difficile et au-dela, sauf les gardiens
 const primeEtage = (e) => ({ cr: e % 10 === 0 ? 200 : e % 5 === 0 ? 100 : 40, rel: e === 50 ? 'sablier' : e === 100 ? 'astre' : e % 5 === 0 ? 'hasard' : null });
 
 // ---------------------------------------------------------------- les donjons : 10 paliers, ouverts tout le temps
@@ -145,4 +147,4 @@ function creeExp(p, R_ = Math.random) {
   E.push([{ t: 'gardien', v: [[un(ROIS.slice(0, p < 1 ? 1 : p < 2 ? 2 : p < 4 ? 3 : 4))]] }]); return { p, niv, i: 0, bg, E, ben: [], pv: {}, choix: null, gain: { or: 0, obj: 0 } };
 }
 const forceExp = (i) => 1.2 + i * .18;
-if (typeof module !== 'undefined') module.exports = { chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };
+if (typeof module !== 'undefined') module.exports = { defiEtage, defiHist, chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };
