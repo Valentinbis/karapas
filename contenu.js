@@ -140,11 +140,12 @@ function classementC(j, debut, moi, maintenant = Date.now()) { return bots(debut
 
 // ---------------------------------------------------------------- l'Expedition : huit etapes, deux ou trois portes a chaque fois
 const SALLES = { combat: ['Combat', 'De l’or, puis une bénédiction'], elite: ['Géant', 'Plus dur : un objet et une bénédiction'], tresor: ['Trésor', 'Un objet, sans combat'], repos: ['Feu de camp', 'Toute l’équipe reprend 45 % de PV'], autel: ['Autel', 'Une bénédiction, sans combat'], gardien: ['Gardien', 'La fin de la route : deux objets épiques ou mieux'] }, EXP_N = 8;
-function creeExp(p, R_ = Math.random) {
+function creeExp(p, R_ = Math.random, pac = []) {   // pac : les pactes choisis
   const niv = PALIERS[p], un = (L) => L[R_() * L.length | 0], dispo = PETITS.slice(0, p < 2 ? 5 : p < 4 ? 8 : 12), gros = GROS.slice(0, p < 4 ? 2 : 3), bg = un(['bois', 'lacs', 'volcan', 'astre', 'dos'].slice(0, Math.max(2, p + 2))), E = [];
   const salle = (t, i) => ({ t, ...(t === 'combat' ? { v: [Array.from({ length: i > 3 ? 3 : 2 }, () => un(dispo)), Array.from({ length: 3 }, () => un(dispo))] } : t === 'elite' ? { v: [[un(dispo), un(dispo)], ['*' + un(p > 1 ? [...dispo, ...gros] : dispo), un(dispo)]] } : {}) });
   for (let i = 0; i < EXP_N - 1; i++) { const T = i === 0 ? ['combat', 'elite'] : i === EXP_N - 2 ? ['repos', un(['elite', 'autel'])] : [...new Set([un(['combat', 'combat', 'elite']), un(['autel', 'tresor', 'elite']), ...(R_() < .5 ? [un(['repos', 'tresor', 'combat'])] : [])])]; if (T.length < 2) T.push('combat'); E.push(T.map((t) => salle(t, i))); }
-  E.push([{ t: 'gardien', v: [[un(ROIS.slice(0, p < 1 ? 1 : p < 2 ? 2 : p < 4 ? 3 : 4))]] }]); return { p, niv, i: 0, bg, E, ben: [], pv: {}, choix: null, gain: { or: 0, obj: 0 } };
+  if (pac.includes('meute')) for (const s of E.flat()) for (const v of s.v || []) if (v.length < 4) v.push(un(dispo));
+  E.push([{ t: 'gardien', v: [[un(ROIS.slice(0, p < 1 ? 1 : p < 2 ? 2 : p < 4 ? 3 : 4))]] }]); return { p, niv, i: 0, bg, E, ben: [], pac, pv: {}, choix: null, gain: { or: 0, obj: 0 } };
 }
 const forceExp = (i) => 1.2 + i * .18;
-if (typeof module !== 'undefined') module.exports = { PETITS, GROS, defiEtage, defiHist, chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };
+if (typeof module !== 'undefined') module.exports = { ROIS, graine, PETITS, GROS, defiEtage, defiHist, chasseDu, attenduC, classementC, CHASSE_T, conseil, forceExp, creeExp, EXP_N, CARNET, estOuvert, etoilesDe, TOURS_MAX, HISTOIRE, REGLES, etage, primeEtage, niveauEtage, DONJONS, PALIERS, cristauxCoffre, tireRelique, QUETES, quetesDu, jourDe, SUCCES, PRIMES_S, valeurSucces, campDe, PRIME_Q, PRIME_JOUR };

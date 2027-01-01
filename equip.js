@@ -90,8 +90,11 @@ const BENEDICTIONS = {
   soufflet: { n: 'Grand soufflet', e: { gfu: 25 } }, braise: { n: 'Braise intérieure', e: { fu0: 45 } }, seve: { n: 'Sève', e: { regen: 5 } }, soif: { n: 'Soif de lune', e: { vol: 8 } }, ronces: { n: 'Ronces', e: { epine: 30 } }, orage: { n: 'Orage double', e: { etin: 45 } }, geant: { n: 'Chasse aux géants', e: { boss: 30 } }, colere: { n: 'Colère noire', e: { ult: 35 } }, mains: { n: 'Mains douces', e: { soin: 40, pv: 8 } },
   ...Object.fromEntries(Object.entries({ feu: 'de feu', eau: 'd’eau', nature: 'de mousse', foudre: 'de foudre', lumiere: 'de lumière', ombre: 'd’ombre' }).map(([e, n]) => ['c_' + e, { n: 'Cœur ' + n, el: e, e: { at: 28, pv: 14 } }])),
 };
-const texteBen = (k) => phrase(BENEDICTIONS[k].e) + (BENEDICTIONS[k].el ? ` (héros ${ELEM[BENEDICTIONS[k].el]})` : '');
-function tireBen(eq, pris, R_ = Math.random) { const els = new Set(eq.map((u) => formeDe(u).e)), L = Object.keys(BENEDICTIONS).filter((k) => !BENEDICTIONS[k].el || els.has(BENEDICTIONS[k].el)), o = []; while (o.length < 3) { const k = L.splice(R_() * L.length | 0, 1)[0]; if (pris.filter((x) => x === k).length < 3) o.push(k); } return o; }
+const texteBen = (k) => BENEDICTIONS[k].t || phrase(BENEDICTIONS[k].e) + (BENEDICTIONS[k].el ? ` (héros ${ELEM[BENEDICTIONS[k].el]})` : '');
+function tireBen(eq, pris, R_ = Math.random, n = 3) {   // la premiere transforme le sort d'un heros de l'equipe ; les autres renforcent
+  const els = new Set(eq.map((u) => formeDe(u).e)), K = Object.keys(BENEDICTIONS), un = (L) => L.splice(R_() * L.length | 0, 1)[0], T = K.filter((k) => BENEDICTIONS[k].h && !pris.includes(k) && eq.some((u) => u.id === BENEDICTIONS[k].h)), L = K.filter((k) => !BENEDICTIONS[k].h && (!BENEDICTIONS[k].el || els.has(BENEDICTIONS[k].el)) && pris.filter((x) => x === k).length < 3), o = [];
+  if (T.length) o.push(un(T)); while (o.length < n) { const T2 = T.filter((k) => BENEDICTIONS[k].h !== BENEDICTIONS[o[0]].h); o.push(T2.length && o.length === 2 && R_() < .4 ? un(T2) : un(L)); } return o;
+}
 
 // ---------------------------------------------------------------- tout ce qui change un heros : relique, objets, panoplies, talents, benedictions
 function effetsDe(u, e) {
